@@ -1,0 +1,42 @@
+name: Keep Supabase awake
+
+# Pings your Supabase database once a day so a free project is never paused for inactivity.
+on:
+  schedule:
+    - cron: '17 3 * * *'   # every day at 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Ping the database (adds 1 to the keepalive counter)
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Add SUPABASE_URL and SUPABASE_ANON_KEY under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          AUTH=()
+          if [[ "$SUPABASE_ANON_KEY" == eyJ* ]]; then AUTH=(-H "Authorization: Bearer $SUPABASE_ANON_KEY"); fi
+          code=$(curl -sS --retry 3 --retry-delay 5 -o resp.txt -w "%{http_code}" \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/keepalive_ping" \
+            -H "apikey: $SUPABASE_ANON_KEY" "${AUTH[@]}" \
+            -H "Content-Type: application/json" -d '{}')
+          echo "HTTP $code, counter is now: $(cat resp.txt)"
+          if [ "$code" != "200" ]; then
+            echo "Ping failed. If this is a 404, run supabase_keepalive.sql in the Supabase SQL Editor. If the project is paused, restore it in the dashboard."
+            exit 1
+          fi
+
+      # GitHub switches off scheduled workflows in a repo with no activity for 60 days.
+      # Re-enabling this workflow on every run keeps the schedule alive.
+      - name: Keep this schedule from being switched off
+        run: gh workflow enable keepalive.yml --repo "$GITHUB_REPOSITORY" || true
