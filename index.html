@@ -77,6 +77,12 @@ label.f{display:block;margin:14px 2px 6px;color:var(--mute);font-size:13.5px;fon
 .axrow:active{background:var(--p-soft)}
 .axrow.sel{background:var(--acc-soft);box-shadow:inset 0 0 0 2px var(--acc)}
 .sheet .searchbox input{background:var(--bg);box-shadow:none}
+.pp img{width:100%;max-height:62vh;object-fit:cover;border-radius:14px;display:block}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.cmp figure{margin:0}
+.cmp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block}
+.cmp figcaption{text-align:center;color:var(--mute);font-size:13px;font-weight:600;margin-top:6px}
+.grid.p34 .tile{aspect-ratio:3/4}
 .ghost{background:none;border:0;color:var(--mute);font-size:13px;font-weight:600;min-height:40px;padding:0 4px;margin-top:6px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 16px;border:0;border-radius:14px;background:var(--p-soft);color:var(--p-deep);font-weight:700;font-size:15.5px;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -280,6 +286,20 @@ function makeApi(sb) {
       const r = ok(await sb.storage.from(BUCKET).createSignedUrls(paths, 21600));
       const o = {}; r.forEach(x => { if (x.signedUrl) o[x.path] = x.signedUrl; }); return o;
     },
+    async uploadProgress(file, week, oldPath, name) {
+      const path = uid() + '/progress/wk' + week + '-' + Date.now() + '.' + extOf(file, name);
+      const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: false });
+      if (up.error) throw up.error;
+      let row;
+      try { row = ok(await sb.from('checkins').upsert({ user_id: uid(), week: week, photo_path: path }, { onConflict: 'user_id,week' }).select().single()); }
+      catch (e) { await sb.storage.from(BUCKET).remove([path]); throw e; }
+      if (oldPath) await sb.storage.from(BUCKET).remove([oldPath]);
+      return row;
+    },
+    async removeProgress(week, path) {
+      await sb.storage.from(BUCKET).remove([path]);
+      return ok(await sb.from('checkins').update({ photo_path: null }).eq('user_id', uid()).eq('week', week).select().single());
+    },
     async listCheckins() { return ok(await sb.from('checkins').select('*').order('week')); },
     async saveCheckin(row) { return ok(await sb.from('checkins').upsert(Object.assign({ user_id: uid() }, row), { onConflict: 'user_id,week' }).select().single()); }
   };
@@ -460,7 +480,7 @@ function viewProgress() {
     '</table></div>';
 }
 
-function viewCheckin() {
+async function viewCheckin() {
   const wk = S.ciWeek || S.week;
   const cur = S.checkins.find(c => c.week === wk) || {};
   const maxW = Math.max(13, S.week);
@@ -472,6 +492,24 @@ function viewCheckin() {
     const d = c.body_weight != null && base != null ? (+c.body_weight - base) : null;
     return '<tr><td>' + c.week + '</td><td>' + (c.body_weight != null ? c.body_weight : '–') + '</td><td>' + (d == null ? '–' : (d > 0 ? '+' : '') + d.toFixed(1)) + '</td><td>' + (c.steps != null ? c.steps.toLocaleString() : '–') + '</td><td>' + (c.days_trained != null ? c.days_trained : '–') + '</td></tr>';
   }).join('');
+  await ensureUrls(S.checkins.filter(c => c.photo_path).map(c => c.photo_path));
+  const pcur = cur.photo_path && S.urls[cur.photo_path] ? cur.photo_path : null;
+  const photoCard = '<div class="card"><div class="row"><h3>Progress photo</h3><span class="pill">Week ' + wk + '</span></div>' +
+    '<div class="muted" style="margin:2px 0 10px">One photo per week. Same pose, spot and lighting each time works best.</div>' +
+    (pcur ? '<div class="pp"><div data-act="view" data-id="pp-' + wk + '"><img src="' + esc(S.urls[pcur]) + '" alt="Week ' + wk + ' photo"></div></div>' : '') +
+    '<div class="actions">' +
+      '<label class="btn">' + icon('camera', 20) + (pcur ? ' Replace photo' : ' Add photo') + '<input type="file" accept="image/*" hidden data-act="upload-progress"></label>' +
+      (pcur ? '<button class="btn" data-act="remove-progress">' + icon('trash', 18) + ' Remove</button>' : '') +
+    '</div></div>';
+  const withP = S.checkins.filter(c => c.photo_path && S.urls[c.photo_path]).sort((a, b) => a.week - b.week);
+  const cmpCard = withP.length >= 2
+    ? '<div class="card"><h3>First vs latest</h3><div class="cmp">' + [withP[0], withP[withP.length - 1]].map(c =>
+        '<figure><div data-act="view" data-id="pp-' + c.week + '"><img src="' + esc(S.urls[c.photo_path]) + '" alt="Week ' + c.week + '"></div><figcaption>Week ' + c.week + '</figcaption></figure>').join('') + '</div></div>'
+    : '';
+  const galCard = withP.length
+    ? '<div class="card"><h3>All weekly photos</h3><div class="grid p34">' + withP.map(c =>
+        '<figure class="tile"><div data-act="view" data-id="pp-' + c.week + '" style="width:100%;height:100%"><img loading="lazy" src="' + esc(S.urls[c.photo_path]) + '" alt=""></div><div class="cap"><span>Week ' + c.week + '</span></div></figure>').join('') + '</div></div>'
+    : '';
   return '<div class="card"><select id="ci-week">' + opts + '</select>' +
     '<label class="f">Date</label><input id="ci-date" type="date" value="' + esc(cur.checked_on || todayStr()) + '">' +
     '<label class="f">Body weight (kg)</label><input id="ci-w" type="text" inputmode="decimal" value="' + esc(cur.body_weight == null ? '' : cur.body_weight) + '">' +
@@ -479,6 +517,7 @@ function viewCheckin() {
     '<label class="f">Days trained (of 6)</label><input id="ci-d" type="text" inputmode="numeric" value="' + esc(cur.days_trained == null ? '' : cur.days_trained) + '">' +
     '<label class="f">Notes</label><textarea id="ci-n">' + esc(cur.notes || '') + '</textarea>' +
     '<button class="btn primary block" style="margin-top:16px" data-act="save-ci">Save check-in</button></div>' +
+    photoCard + cmpCard + galCard +
     (pts.length ? '<div class="card"><h3>Body weight</h3>' + lineChart(pts, 'kg') + '</div>' : '') +
     (rows ? '<div class="card"><table><tr><th>Week</th><th>kg</th><th>Change</th><th>Steps</th><th>Days</th></tr>' + rows + '</table></div>' : '');
 }
@@ -515,7 +554,7 @@ async function renderTab() {
     if (S.tab === 'today') html = await viewToday();
     else if (S.tab === 'search') html = viewSearch();
     else if (S.tab === 'progress') html = viewProgress();
-    else html = viewCheckin();
+    else html = await viewCheckin();
   } catch (e) { console.error(e); html = '<div class="empty">Something went wrong: ' + esc(errMsg(e)) + '</div>'; }
   if (t !== tok) return;
   m.innerHTML = html;
@@ -584,6 +623,21 @@ function renderAxList() {
   list.innerHTML = html;
 }
 
+function mediaById(id) {
+  if (String(id).indexOf('pp-') === 0) {
+    const wk = parseInt(String(id).slice(3), 10), c = S.checkins.find(x => x.week === wk);
+    return c && c.photo_path ? { id: id, path: c.photo_path, kind: 'photo', week: wk } : null;
+  }
+  return S.media.find(x => x.id === id);
+}
+
+async function rerenderKeepingForm() {
+  const ids = ['ci-date', 'ci-w', 'ci-s', 'ci-d', 'ci-n'];
+  const snap = ids.map(id => [id, $('#' + id) ? $('#' + id).value : null]);
+  await renderTab();
+  snap.forEach(p => { const e = $('#' + p[0]); if (e && p[1] != null) e.value = p[1]; });
+}
+
 const A = {
   tab(el) { S.tab = el.dataset.v; renderShell(); window.scrollTo(0, 0); },
   day(el) { S.day = parseInt(el.dataset.v, 10); ls.set('day', S.day); renderTab(); },
@@ -645,7 +699,7 @@ const A = {
     if (okc) toast('Saved ✓');
   },
   view(el) {
-    const m = S.media.find(x => x.id === el.dataset.id), u = m && S.urls[m.path];
+    const m = mediaById(el.dataset.id), u = m && S.urls[m.path];
     if (!u) return;
     const box = document.createElement('div'); box.className = 'lightbox';
     box.innerHTML = (m.kind === 'video' ? '<video src="' + esc(u) + '" controls autoplay playsinline></video>' : '<img src="' + esc(u) + '" alt="">') +
@@ -654,7 +708,7 @@ const A = {
     document.body.appendChild(box);
   },
   'close-lb'(el) { el.closest('.lightbox').remove(); },
-  async download(el) { const m = S.media.find(x => x.id === el.dataset.id); if (m) await saveToPhone(m); },
+  async download(el) { const m = mediaById(el.dataset.id); if (m) await saveToPhone(m); },
   async 'del-media'(el) {
     const m = S.media.find(x => x.id === el.dataset.id); if (!m) return;
     if (!confirm('Delete this ' + (m.kind === 'video' ? 'video' : 'photo') + '?')) return;
@@ -746,6 +800,28 @@ const A = {
     S.media = S.media.filter(m => m.exercise_id !== e.id);
     renderTab(); toast('Removed');
   },
+  async 'upload-progress'(el) {
+    const f = (el.files || [])[0]; el.value = '';
+    if (!f) return;
+    const wk = parseInt($('#ci-week').value, 10), cur = S.checkins.find(c => c.week === wk);
+    toast('Saving photo…', true);
+    try {
+      const body = await shrinkImage(f);
+      const row = await api.uploadProgress(body, wk, cur && cur.photo_path, f.name);
+      if (cur && cur.photo_path) delete S.urls[cur.photo_path];
+      const i = S.checkins.findIndex(c => c.week === row.week);
+      if (i >= 0) S.checkins[i] = Object.assign(S.checkins[i], row); else S.checkins.push(row);
+      S.ciWeek = wk; await rerenderKeepingForm(); toast('Photo saved ✓');
+    } catch (err) { console.error(err); toast('Could not save the photo: ' + errMsg(err)); }
+  },
+  async 'remove-progress'() {
+    const wk = parseInt($('#ci-week').value, 10), cur = S.checkins.find(c => c.week === wk);
+    if (!cur || !cur.photo_path) return;
+    if (!confirm('Remove the photo for week ' + wk + '?')) return;
+    await api.removeProgress(wk, cur.photo_path);
+    delete S.urls[cur.photo_path]; cur.photo_path = null;
+    S.ciWeek = wk; await rerenderKeepingForm(); toast('Photo removed');
+  },
   'close-sheet'(el) { el.closest('.sheet').remove(); },
   async 'start-date'(el) {
     const v = prompt('Date that Week 1 started (YYYY-MM-DD)', S.settings.start_date);
@@ -793,6 +869,7 @@ document.addEventListener('change', async ev => {
   const el = ev.target;
   try {
     if (el.matches && el.matches('input[type=file][data-act="upload"]')) await A.upload(el);
+    else if (el.matches && el.matches('input[type=file][data-act="upload-progress"]')) await A['upload-progress'](el);
     else if (el.id === 'prog-sel') { S.progEx = el.value; renderTab(); }
     else if (el.id === 'ci-week') { S.ciWeek = parseInt(el.value, 10); renderTab(); }
   } catch (e) { console.error(e); toast(errMsg(e)); }
