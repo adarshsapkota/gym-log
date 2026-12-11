@@ -71,6 +71,13 @@ label.f{display:block;margin:14px 2px 6px;color:var(--mute);font-size:13.5px;fon
 .setrow span{color:var(--mute);font-weight:600}
 .x{flex:0 0 auto;width:40px;height:44px;background:none;border:0;color:var(--mute);display:flex;align-items:center;justify-content:center}
 .note{margin-top:6px;min-height:46px;font-size:15px}
+.axlist{max-height:230px;overflow-y:auto;background:var(--bg);border-radius:14px;padding:4px}
+.axrow{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;min-height:50px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--text);font-weight:600;font-size:15.5px;text-align:left}
+.axrow span:first-child{display:flex;align-items:center;gap:8px}
+.axrow:active{background:var(--p-soft)}
+.axrow.sel{background:var(--acc-soft);box-shadow:inset 0 0 0 2px var(--acc)}
+.sheet .searchbox input{background:var(--bg);box-shadow:none}
+.ghost{background:none;border:0;color:var(--mute);font-size:13px;font-weight:600;min-height:40px;padding:0 4px;margin-top:6px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 16px;border:0;border-radius:14px;background:var(--p-soft);color:var(--p-deep);font-weight:700;font-size:15.5px;cursor:pointer;-webkit-user-select:none;user-select:none}
 .btn:active{transform:scale(.98)}
@@ -101,7 +108,7 @@ label.f{display:block;margin:14px 2px 6px;color:var(--mute);font-size:13.5px;fon
 .lightbox .close{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(244,244,251,.18);color:#fff;display:flex;align-items:center;justify-content:center}
 .lightbox .dl{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px)}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(29,31,69,.45);display:flex;align-items:flex-end}
-.sheet .box{width:100%;background:var(--card);border-radius:24px 24px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.sheet .box{width:100%;max-height:92vh;overflow-y:auto;background:var(--card);border-radius:24px 24px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--p-deep);color:#fff;padding:12px 18px;border-radius:99px;font-size:14.5px;font-weight:600;z-index:30;max-width:92%;text-align:center;box-shadow:var(--shadow)}
 
 .chart{width:100%;height:auto;margin-top:8px}
@@ -152,6 +159,27 @@ const PLAN = [
   { day: 6, name: 'Lower body and conditioning', ex: [
     ['Squat', '3x10'], ['Leg curls', '3x10'], ['Shoulder press', null], ['Lateral raises', null] ] }
 ];
+
+/* ---------- exercise library (for Add exercise) ---------- */
+const LIB = {
+  Chest: [['Bench press','3x10'],['Incline barbell bench press','3x10'],['Decline bench press','3x10'],['Dumbbell bench press','3x10'],['Incline dumbbell press','3x10'],['Dumbbell chest fly','3x12'],['Cable crossover','3x12'],['Pec deck machine','3x12'],['Machine chest press','3x10'],['Push-ups','3x15'],['Chest dips','3x10'],['Landmine press','3x10']],
+  Back: [['Pull-ups','4x8'],['Chin-ups','3x8'],['Lat pulldown','3x12'],['Close-grip lat pulldown','3x12'],['Barbell row','3x10'],['Dumbbell row','3x10'],['Seated cable row','3x12'],['T-bar row','3x10'],['Chest-supported row','3x12'],['Single-arm cable row','3x12'],['Straight-arm pulldown','3x12'],['Inverted row','3x10'],['Deadlift','3x5'],['Rack pull','3x6'],['Back extension','3x12']],
+  Shoulders: [['Overhead press','3x8'],['Dumbbell shoulder press','3x10'],['Arnold press','3x10'],['Machine shoulder press','3x10'],['Lateral raises','3x15'],['Cable lateral raise','3x15'],['Front raise','3x12'],['Rear delt fly','3x15'],['Reverse pec deck','3x15'],['Face pulls','3x15'],['Upright row','3x12'],['Barbell shrug','3x12'],['Dumbbell shrug','3x12']],
+  Biceps: [['Barbell curl','3x10'],['Dumbbell curl','3x12'],['Hammer curl','3x12'],['Incline dumbbell curl','3x12'],['Preacher curl','3x10'],['Cable curl','3x12'],['Concentration curl','3x12'],['Biceps / triceps superset','3x12']],
+  Triceps: [['Triceps pushdown','3x12'],['Rope pushdown','3x12'],['Overhead triceps extension','3x12'],['Skull crushers','3x10'],['Close-grip bench press','3x10'],['Bench dips','3x12'],['Cable triceps kickback','3x12'],['Diamond push-ups','3x12']],
+  Forearms: [['Wrist curl','3x15'],['Reverse wrist curl','3x15'],['Reverse curl','3x12'],['Farmer carry','3x40 sec']],
+  Quads: [['Squat','4x8'],['Front squat','3x8'],['Goblet squat','3x12'],['Hack squat','3x10'],['Leg press','3x12'],['Leg extension','3x12'],['Bulgarian split squat','3x10'],['Walking lunges','3x12'],['Reverse lunge','3x10'],['Step-ups','3x10'],['Smith machine squat','3x10']],
+  Hamstrings: [['Romanian deadlift','3x10'],['Stiff-leg deadlift','3x10'],['Lying leg curl','3x12'],['Seated leg curl','3x12'],['Leg curls','3x12'],['Good morning','3x10'],['Nordic curl','3x6'],['Single-leg Romanian deadlift','3x10']],
+  Glutes: [['Hip thrust','3x10'],['Glute bridge','3x15'],['Cable pull-through','3x12'],['Cable glute kickback','3x12'],['Sumo deadlift','3x6'],['Hip abduction machine','3x15']],
+  Calves: [['Standing calf raise','3x15'],['Seated calf raise','3x15'],['Leg press calf raise','3x15'],['Single-leg calf raise','3x15']],
+  Core: [['Plank','3x45 sec'],['Side plank','3x30 sec'],['Hanging knee raise','3x12'],['Hanging leg raise','3x10'],['Cable crunch','3x15'],['Crunches','3x20'],['Bicycle crunch','3x20'],['Russian twist','3x20'],['Ab wheel rollout','3x10'],['Dead bug','3x12'],['Mountain climbers','3x30 sec'],['Lying leg raise','3x12'],['Pallof press','3x12'],['Decline sit-ups','3x15'],['Cable woodchopper','3x12'],['Hollow hold','3x30 sec']],
+  Cardio: [['Incline treadmill walk','30 min'],['Treadmill jog','20 min'],['Stationary bike','30 min'],['Rowing machine','20 min'],['Stair climber','20 min'],['Elliptical','30 min'],['Jump rope','10 min'],['Swimming','30 min'],['Brisk walk outdoors','30 min'],['HIIT intervals','15 min']],
+  Mobility: [['Hip mobility','10 min'],['Shoulder mobility','10 min'],['Thoracic spine mobility','10 min'],['Foam rolling','10 min'],['Full body stretching','15 min'],['Yoga flow','20 min'],['Hamstring and calf stretching','10 min']],
+  'Full body': [['Burpees','3x10'],['Kettlebell swing','3x15'],['Thrusters','3x10'],['Turkish get-up','3x5'],['Box jumps','3x8'],['Medicine ball slam','3x12']]
+};
+const LIBRARY = [];
+Object.keys(LIB).forEach(g => LIB[g].forEach(x => LIBRARY.push({ name: x[0], group: g, target: x[1], kind: (g === 'Cardio' || g === 'Mobility') ? 'timed' : 'lift' })));
+const AX = { group: 'All', sel: null };
 
 /* ---------- icons ---------- */
 const IC = {
@@ -231,6 +259,11 @@ function makeApi(sb) {
     async listExercises() { return ok(await sb.from('exercises').select('*').order('day').order('position')); },
     async seedExercises(rows) { return ok(await sb.from('exercises').insert(rows.map(r => Object.assign({ user_id: uid() }, r))).select()); },
     async updateExercise(id, patch) { return ok(await sb.from('exercises').update(patch).eq('id', id).select().single()); },
+    async addExercise(row) { return ok(await sb.from('exercises').insert(Object.assign({ user_id: uid() }, row)).select().single()); },
+    async deleteExercise(id, paths) {
+      if (paths && paths.length) await sb.storage.from(BUCKET).remove(paths);
+      ok(await sb.from('exercises').delete().eq('id', id));
+    },
     async listLogs() { return ok(await sb.from('logs').select('*').order('week', { ascending: false }).limit(5000)); },
     async saveLog(row) { return ok(await sb.from('logs').upsert(Object.assign({ user_id: uid() }, row), { onConflict: 'exercise_id,week' }).select().single()); },
     async listMedia() { return ok(await sb.from('media').select('*').order('created_at', { ascending: false }).limit(5000)); },
@@ -338,6 +371,7 @@ function cardHtml(e) {
     '</div>' +
     '<button class="btn primary block" data-act="save">Save</button>' +
     '<div class="thumbs" data-thumbs>' + thumbsHtml(e.id) + '</div>' +
+    '<button class="ghost" data-act="del-ex">Remove exercise</button>' +
   '</div>';
 }
 
@@ -375,7 +409,8 @@ async function viewToday() {
     '<h2>' + esc(d.name) + '</h2>' +
     '<div class="row" style="margin:0 2px"><span class="muted">Week ' + S.week + '</span><span class="muted">' + done + ' of ' + list.length + ' logged</span></div>' +
     '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-    (list.length ? list.map(cardHtml).join('') : '<div class="empty">No exercises for this day.</div>');
+    (list.length ? list.map(cardHtml).join('') : '<div class="empty">No exercises for this day.</div>') +
+    '<button class="btn block" data-act="add-ex">' + icon('plus', 18) + ' Add exercise to Day ' + d.day + '</button>';
 }
 
 function viewSearch() {
@@ -526,6 +561,29 @@ async function saveToPhone(m) {
 
 function renumber(card) { card.querySelectorAll('.setrow b').forEach((b, i) => { b.textContent = i + 1; }); }
 
+function renderAxList() {
+  const list = $('#ax-list'); if (!list) return;
+  const raw = ($('#ax-search').value || '').trim();
+  const words = raw.toLowerCase().split(/\s+/).filter(Boolean);
+  const d = PLAN.find(p => p.day === S.day) || PLAN[0];
+  const have = S.exercises.filter(e => e.day === d.day).map(e => e.name.toLowerCase());
+  const rows = [];
+  LIBRARY.forEach((x, i) => {
+    if (AX.group !== 'All' && x.group !== AX.group) return;
+    const hay = (x.name + ' ' + x.group).toLowerCase();
+    if (!words.every(w => hay.indexOf(w) >= 0)) return;
+    if (have.indexOf(x.name.toLowerCase()) >= 0) return;
+    rows.push('<button class="axrow' + (AX.sel === i ? ' sel' : '') + '" data-act="ax-pick" data-i="' + i + '"><span>' + esc(x.name) + '</span><span class="pill">' + esc(x.group) + '</span></button>');
+  });
+  let html = '';
+  if (raw && !LIBRARY.some(x => x.name.toLowerCase() === raw.toLowerCase())) {
+    html += '<button class="axrow" data-act="ax-custom" data-q="' + esc(raw) + '"><span>' + icon('plus', 18) + ' Use “' + esc(raw) + '” as my own</span></button>';
+  }
+  html += rows.slice(0, 80).join('');
+  if (!rows.length && !raw) html += '<div class="empty" style="padding:16px">Everything in this group is already on this day.</div>';
+  list.innerHTML = html;
+}
+
 const A = {
   tab(el) { S.tab = el.dataset.v; renderShell(); window.scrollTo(0, 0); },
   day(el) { S.day = parseInt(el.dataset.v, 10); ls.set('day', S.day); renderTab(); },
@@ -629,6 +687,65 @@ const A = {
       '<button class="btn primary block" data-act="close-sheet">Close</button></div>';
     document.body.appendChild(box);
   },
+  'add-ex'() {
+    const d = PLAN.find(p => p.day === S.day) || PLAN[0];
+    AX.group = 'All'; AX.sel = null;
+    const groups = ['All'].concat(Object.keys(LIB));
+    const box = document.createElement('div'); box.className = 'sheet';
+    box.innerHTML = '<div class="box"><div class="row" style="align-items:center"><h3>Add to Day ' + d.day + ' · ' + esc(d.name) + '</h3><button class="x" data-act="close-sheet" aria-label="Close">' + icon('close', 20) + '</button></div>' +
+      '<div class="searchbox">' + icon('search', 22) + '<input id="ax-search" type="search" placeholder="Search ' + LIBRARY.length + ' exercises…" autocomplete="off"></div>' +
+      '<div class="chips" id="ax-groups" style="margin:0;padding-bottom:0">' + groups.map(g => '<button class="chip' + (g === 'All' ? ' on' : '') + '" data-act="ax-group" data-v="' + esc(g) + '">' + esc(g) + '</button>').join('') + '</div>' +
+      '<div class="axlist" id="ax-list"></div>' +
+      '<div class="muted">Tap an exercise above, or type your own:</div>' +
+      '<div><label class="f" style="margin-top:0">Exercise name</label><input id="ax-name" type="text" placeholder="Name" autocomplete="off"></div>' +
+      '<div><label class="f" style="margin-top:0">Target (optional)</label><input id="ax-target" type="text" placeholder="e.g. 3x12" autocomplete="off"></div>' +
+      '<div><label class="f" style="margin-top:0">How you log it</label><select id="ax-kind"><option value="lift">Sets: weight and reps</option><option value="timed">Timed: minutes</option></select></div>' +
+      '<button class="btn primary block" data-act="ax-save">Add exercise</button>' +
+      '<button class="btn block" data-act="close-sheet">Cancel</button></div>';
+    document.body.appendChild(box);
+    renderAxList();
+  },
+  'ax-group'(el) {
+    AX.group = el.dataset.v;
+    document.querySelectorAll('#ax-groups .chip').forEach(c => c.classList.toggle('on', c === el));
+    renderAxList();
+  },
+  'ax-pick'(el) {
+    const x = LIBRARY[parseInt(el.dataset.i, 10)];
+    AX.sel = parseInt(el.dataset.i, 10);
+    $('#ax-name').value = x.name; $('#ax-target').value = x.target; $('#ax-kind').value = x.kind;
+    document.querySelectorAll('#ax-list .axrow').forEach(r => r.classList.toggle('sel', r === el));
+    $('#ax-name').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  },
+  'ax-custom'(el) {
+    const q = el.dataset.q || '';
+    AX.sel = null;
+    $('#ax-name').value = q.charAt(0).toUpperCase() + q.slice(1);
+    $('#ax-target').value = '';
+    document.querySelectorAll('#ax-list .axrow').forEach(r => r.classList.remove('sel'));
+    $('#ax-name').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  },
+  async 'ax-save'(el) {
+    const name = $('#ax-name').value.trim();
+    if (!name) { toast('Enter an exercise name.'); return; }
+    const d = PLAN.find(p => p.day === S.day) || PLAN[0];
+    const pos = S.exercises.filter(e => e.day === d.day).reduce((m, e) => Math.max(m, e.position), -1) + 1;
+    el.disabled = true;
+    try {
+      const row = await api.addExercise({ day: d.day, day_name: d.name, position: pos, name: name, target: $('#ax-target').value.trim() || null, kind: $('#ax-kind').value });
+      S.exercises.push(row); S.exercises.sort((a, b) => a.day - b.day || a.position - b.position);
+      el.closest('.sheet').remove(); renderTab(); toast('Added ' + name);
+    } catch (err) { console.error(err); toast('Could not add: ' + errMsg(err)); el.disabled = false; }
+  },
+  async 'del-ex'(el) {
+    const e = exById(el.closest('[data-ex]').dataset.ex);
+    if (!confirm('Remove "' + e.name + '"? Its logged sets, photos and videos will be deleted too.')) return;
+    await api.deleteExercise(e.id, S.media.filter(m => m.exercise_id === e.id).map(m => m.path));
+    S.exercises = S.exercises.filter(x => x.id !== e.id);
+    S.logs = S.logs.filter(l => l.exercise_id !== e.id);
+    S.media = S.media.filter(m => m.exercise_id !== e.id);
+    renderTab(); toast('Removed');
+  },
   'close-sheet'(el) { el.closest('.sheet').remove(); },
   async 'start-date'(el) {
     const v = prompt('Date that Week 1 started (YYYY-MM-DD)', S.settings.start_date);
@@ -682,7 +799,9 @@ document.addEventListener('change', async ev => {
 });
 
 document.addEventListener('input', debounce(ev => {
-  if (ev.target && ev.target.id === 'q') { S.q = ev.target.value; renderResults(); }
+  const id = ev.target && ev.target.id;
+  if (id === 'q') { S.q = ev.target.value; renderResults(); }
+  else if (id === 'ax-search') renderAxList();
 }, 200));
 
 /* ---------- boot ---------- */
