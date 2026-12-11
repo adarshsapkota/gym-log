@@ -726,6 +726,24 @@
         --mute: #777991;
         --shadow: 0 2px 5px rgba(53, 52, 99, .035), 0 12px 30px rgba(53, 52, 99, .065);
       }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --p: #aaa9e9;
+        --p-dark: #c2c1fa;
+        --p-deep: #ecebff;
+        --p-ink: #252541;
+        --p-mist: #39394f;
+        --p-soft: #303047;
+        --p-line: #414157;
+        --bg: #191a24;
+        --card: #242530;
+        --acc: #80c4ad;
+        --acc-dark: #9bddc6;
+        --acc-soft: #263c37;
+        --text: #efeff8;
+        --mute: #b1b2c5;
+        --shadow: 0 2px 6px rgba(0, 0, 0, .18), 0 12px 30px rgba(0, 0, 0, .2);
+      }
       body {
         background:
           radial-gradient(ellipse at 8% 0%, rgba(205, 208, 255, .28), transparent 34rem),
@@ -852,6 +870,57 @@
       @media (prefers-reduced-motion: reduce) {
         .bar i::after { animation: none; }
         .toast { animation: none; }
+      }
+      :root[data-theme="dark"] body {
+        background: radial-gradient(ellipse at 8% 0%, rgba(104, 103, 170, .14), transparent 34rem), var(--bg);
+      }
+      :root[data-theme="dark"] header { background: rgba(25, 26, 36, .88); border-color: #343541; }
+      :root[data-theme="dark"] nav { background: rgba(36, 37, 48, .96); border-color: #393a49; }
+      :root[data-theme="dark"] .iconbtn,
+      :root[data-theme="dark"] .searchbox input { background: var(--card); border-color: var(--p-line); color: var(--text); }
+      :root[data-theme="dark"] .card { border-color: #393a49; }
+      :root[data-theme="dark"] .card.done { background: linear-gradient(145deg, #242a2b, #242530); }
+      :root[data-theme="dark"] input,
+      :root[data-theme="dark"] select,
+      :root[data-theme="dark"] textarea,
+      :root[data-theme="dark"] .setrow input { background: #1e1f2a; color: var(--text); border-color: var(--p-line); }
+      :root[data-theme="dark"] .btn { background: #343548; color: var(--text); }
+      :root[data-theme="dark"] .btn.primary { background: linear-gradient(135deg, #b6b5f1, #a5a5e5); color: #272744; }
+      :root[data-theme="dark"] .chip { background: #252633; border-color: #414157; color: var(--text); }
+      :root[data-theme="dark"] .chip.on { background: #3b3b5b; border-color: #3b3b5b; color: #e1e0ff; }
+      :root[data-theme="dark"] .target,
+      :root[data-theme="dark"] .pill { background: #343449; color: #d3d2ff; }
+      :root[data-theme="dark"] .axlist { background: #1e1f2a; }
+      :root[data-theme="dark"] .axrow { color: var(--text); }
+      :root[data-theme="dark"] .axrow:active { background: #343449; }
+      :root[data-theme="dark"] .axrow.sel { background: #263c37; }
+      :root[data-theme="dark"] .bar { background: #343548; }
+      :root[data-theme="dark"] .sheet { background: rgba(5, 6, 13, .7); }
+      :root[data-theme="dark"] th,
+      :root[data-theme="dark"] td { border-color: #393a49; }
+      :root[data-theme="dark"] .login .big { color: #d7d6ff; }
+      :root[data-theme="dark"] code { background: #343449; color: #d3d2ff; }
+      :root[data-theme="dark"] .toast { background: #e4e3ff; color: #292944; }
+      @media (max-width: 600px) {
+        main { padding: 8px 13px calc(88px + env(safe-area-inset-bottom)); }
+        h2 { font-size: 18px; margin-top: 4px; }
+        h3 { font-size: 16px; }
+        .card { padding: 14px; margin-bottom: 11px; border-radius: 18px; }
+        .chips { gap: 7px; padding-bottom: 9px; }
+        .chip { min-height: 42px; padding: 0 16px; }
+        input, select, textarea { min-height: 46px; border-radius: 13px; }
+        textarea { min-height: 76px; }
+        label.f { margin-top: 11px; margin-bottom: 5px; }
+        .btn { min-height: 46px; padding: 0 14px; font-size: 15px; }
+        .btn.primary { min-height: 50px; font-size: 16px; }
+        .actions { gap: 8px; margin: 10px 0 8px; }
+        .actions .btn { min-height: 44px; }
+        .setrow { gap: 6px; margin: 6px 0; }
+        .setrow input { min-height: 48px; font-size: 17px; }
+        .note { min-height: 42px; }
+        nav { padding-top: 4px; }
+        nav button { min-height: 52px; font-size: 11px; }
+        nav button .pillic { width: 52px; height: 27px; margin-bottom: 2px; }
       }
     </style>
   </head>
@@ -1124,6 +1193,8 @@
           plus: '<path d="M12 5v14M5 12h14"/>',
           check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
           play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+          sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+          moon: '<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13z"/>',
         };
         const icon = (n, s) =>
           '<svg class="ic" width="' +
@@ -1162,6 +1233,20 @@
             } catch (e) {}
           },
         };
+        function applyTheme(theme) {
+          document.documentElement.dataset.theme = theme;
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute("content", theme === "dark" ? "#191a24" : "#F4F4FB");
+        }
+        const savedTheme = ls.get("theme");
+        applyTheme(
+          savedTheme ||
+            (window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"),
+        );
         const pad = (n) => String(n).padStart(2, "0");
         const todayStr = () => {
           const d = new Date();
@@ -2588,10 +2673,22 @@
               '<div class="box"><div class="muted" style="text-align:center">Week 1 started on ' +
               esc(S.settings.start_date) +
               "</div>" +
+              '<button class="btn block" data-act="toggle-theme">' +
+              icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon", 20) +
+              (document.documentElement.dataset.theme === "dark" ? "Switch to light mode" : "Switch to dark mode") +
+              "</button>" +
               '<button class="btn block" data-act="start-date">Change week 1 start date</button>' +
               '<button class="btn block" data-act="signout">Sign out</button>' +
               '<button class="btn primary block" data-act="close-sheet">Close</button></div>';
             document.body.appendChild(box);
+          },
+          "toggle-theme"(el) {
+            const theme =
+              document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+            ls.set("theme", theme);
+            applyTheme(theme);
+            el.closest(".sheet").remove();
+            toast(theme === "dark" ? "Dark mode on" : "Light mode on");
           },
           "add-ex"() {
             const d = PLAN.find((p) => p.day === S.day) || PLAN[0];
