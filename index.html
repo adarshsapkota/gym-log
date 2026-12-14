@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -925,7 +925,7 @@
     </style>
   </head>
   <body>
-    <div id="app"><div class="empty">Loading…</div></div>
+    <div id="app"><div class="empty">Loadingâ€¦</div></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="config.js"></script>
     <script>
@@ -1313,7 +1313,7 @@
           urls: {},
           q: "",
           progEx: null,
-          ciWeek: null,
+          ciDate: todayStr(),
         };
         let api, sb;
 
@@ -1500,7 +1500,7 @@
             async uploadProgress(file, week, oldPath, name) {
               const path =
                 uid() +
-                "/progress/wk" +
+                "/daily/" +
                 week +
                 "-" +
                 Date.now() +
@@ -1517,10 +1517,10 @@
               try {
                 row = ok(
                   await sb
-                    .from("checkins")
+                    .from("daily_checkins")
                     .upsert(
-                      { user_id: uid(), week: week, photo_path: path },
-                      { onConflict: "user_id,week" },
+                      { user_id: uid(), checked_on: week, photo_path: path },
+                      { onConflict: "user_id,checked_on" },
                     )
                     .select()
                     .single(),
@@ -1536,23 +1536,23 @@
               await sb.storage.from(BUCKET).remove([path]);
               return ok(
                 await sb
-                  .from("checkins")
+                  .from("daily_checkins")
                   .update({ photo_path: null })
                   .eq("user_id", uid())
-                  .eq("week", week)
+                  .eq("checked_on", week)
                   .select()
                   .single(),
               );
             },
             async listCheckins() {
-              return ok(await sb.from("checkins").select("*").order("week"));
+              return ok(await sb.from("daily_checkins").select("*").order("checked_on"));
             },
             async saveCheckin(row) {
               return ok(
                 await sb
-                  .from("checkins")
+                  .from("daily_checkins")
                   .upsert(Object.assign({ user_id: uid() }, row), {
-                    onConflict: "user_id,week",
+                    onConflict: "user_id,checked_on",
                   })
                   .select()
                   .single(),
@@ -1617,15 +1617,15 @@
             .sort((a, b) => b.week - a.week)[0];
         function fmtSets(l, kind) {
           const s = (l && l.sets) || [];
-          if (!s.length) return "—";
+          if (!s.length) return "â€”";
           return kind === "timed"
-            ? s.map((x) => x.m + " min").join(" · ")
+            ? s.map((x) => x.m + " min").join(" Â· ")
             : s
                 .map(
                   (x) =>
-                    (x.w == null ? "–" : x.w) + "×" + (x.r == null ? "–" : x.r),
+                    (x.w == null ? "â€“" : x.w) + "Ã—" + (x.r == null ? "â€“" : x.r),
                 )
-                .join(" · ");
+                .join(" Â· ");
         }
         function metric(l, kind) {
           const s = (l && l.sets) || [];
@@ -1651,7 +1651,7 @@
             unit: "reps",
           };
         }
-        const dayLabel = (e) => "Day " + e.day + " · " + e.day_name;
+        const dayLabel = (e) => "Day " + e.day + " Â· " + e.day_name;
 
         /* ---------- UI: pieces ---------- */
         function setRow(i, s, kind) {
@@ -1668,7 +1668,7 @@
             "</b>" +
             '<input type="text" inputmode="decimal" placeholder="kg" data-f="w" value="' +
             esc(s.w == null ? "" : s.w) +
-            '"><span>×</span>' +
+            '"><span>Ã—</span>' +
             '<input type="text" inputmode="numeric" placeholder="reps" data-f="r" value="' +
             esc(s.r == null ? "" : s.r) +
             '">' +
@@ -1692,7 +1692,7 @@
           const cap = withCap
             ? '<div class="cap"><span>Wk ' +
               (m.week || "?") +
-              " · " +
+              " Â· " +
               esc(shortDate(m.created_at)) +
               '</span><button data-act="del-media" data-id="' +
               m.id +
@@ -1720,6 +1720,7 @@
         }
 
         function cardHtml(e) {
+          const superset = e.superset_with && exById(e.superset_with);
           const cur = logFor(e.id, S.week);
           const prev = lastLog(e.id, S.week);
           const base = cur || prev;
@@ -1745,6 +1746,7 @@
             '</h3><button class="target" data-act="edit-target">' +
             esc(e.target || "Set target") +
             "</button></div>" +
+            (superset ? '<div class="muted" style="margin-top:-5px;margin-bottom:8px">Superset with ' + esc(superset.name) + '</div>' : '') +
             '<div class="row" style="margin-top:2px"><span class="muted">' +
             esc(last) +
             '</span><span class="logged">' +
@@ -1922,7 +1924,7 @@
           return (
             '<div class="searchbox">' +
             icon("search", 22) +
-            '<input id="q" type="search" placeholder="Search bench, squat, push, legs…" value="' +
+            '<input id="q" type="search" placeholder="Search bench, squat, push, legsâ€¦" value="' +
             esc(S.q) +
             '" autocomplete="off"></div>' +
             '<div id="results" style="margin-top:14px"></div>'
@@ -1950,7 +1952,7 @@
             box.innerHTML =
               '<div class="empty">' +
               (words.length
-                ? "No workout matches “" + esc(S.q) + "”."
+                ? "No workout matches â€œ" + esc(S.q) + "â€."
                 : "No photos or videos yet. Add some on the Today tab and they will show up here.") +
               "</div>";
             return;
@@ -2052,7 +2054,7 @@
             lineChart(pts, unit) +
             "</div>" +
             '<div class="card"><table><tr><th>Week</th><th>Date</th><th>' +
-            (e.kind === "timed" ? "Time" : "Sets (kg × reps)") +
+            (e.kind === "timed" ? "Time" : "Sets (kg Ã— reps)") +
             "</th></tr>" +
             logs
               .slice()
@@ -2076,160 +2078,24 @@
         }
 
         async function viewCheckin() {
-          const wk = S.ciWeek || S.week;
-          const cur = S.checkins.find((c) => c.week === wk) || {};
-          const maxW = Math.max(13, S.week);
-          const opts = Array.from({ length: maxW }, (_, i) => i + 1)
-            .map(
-              (w) =>
-                '<option value="' +
-                w +
-                '"' +
-                (w === wk ? " selected" : "") +
-                ">Week " +
-                w +
-                (w === S.week ? " (this week)" : "") +
-                "</option>",
-            )
-            .join("");
-          const withW = S.checkins
-            .filter((c) => c.body_weight != null)
-            .sort((a, b) => a.week - b.week);
-          const base = withW.length ? +withW[0].body_weight : null;
-          const pts = withW.map((c) => ({
-            x: "W" + c.week,
-            y: +c.body_weight,
-          }));
-          const rows = S.checkins
-            .slice()
-            .sort((a, b) => b.week - a.week)
-            .map((c) => {
-              const d =
-                c.body_weight != null && base != null
-                  ? +c.body_weight - base
-                  : null;
-              return (
-                "<tr><td>" +
-                c.week +
-                "</td><td>" +
-                (c.body_weight != null ? c.body_weight : "–") +
-                "</td><td>" +
-                (d == null ? "–" : (d > 0 ? "+" : "") + d.toFixed(1)) +
-                "</td><td>" +
-                (c.steps != null ? c.steps.toLocaleString() : "–") +
-                "</td><td>" +
-                (c.days_trained != null ? c.days_trained : "–") +
-                "</td></tr>"
-              );
-            })
-            .join("");
-          // Signed storage URLs expire. Refresh check-in photos whenever this
-          // screen is rendered so saved photos remain visible when revisiting it.
-          await ensureUrls(
-            S.checkins.filter((c) => c.photo_path).map((c) => c.photo_path),
-            true,
-          );
-          const pcur =
-            cur.photo_path && S.urls[cur.photo_path] ? cur.photo_path : null;
-          const photoCard =
-            '<div class="card"><div class="row"><h3>Progress photo</h3><span class="pill">Week ' +
-            wk +
-            "</span></div>" +
-            '<div class="muted" style="margin:2px 0 10px">One photo per week. Same pose, spot and lighting each time works best.</div>' +
-            (pcur
-              ? '<div class="pp"><div data-act="view" data-id="pp-' +
-                wk +
-                '"><img src="' +
-                esc(S.urls[pcur]) +
-                '" alt="Week ' +
-                wk +
-                ' photo"></div></div>'
-              : "") +
-            '<div class="actions">' +
-            '<label class="btn">' +
-            icon("camera", 20) +
-            (pcur ? " Replace photo" : " Add photo") +
-            '<input type="file" accept="image/*" hidden data-act="upload-progress"></label>' +
-            (pcur
-              ? '<button class="btn" data-act="remove-progress">' +
-                icon("trash", 18) +
-                " Remove</button>"
-              : "") +
-            "</div></div>";
-          const withP = S.checkins
-            .filter((c) => c.photo_path && S.urls[c.photo_path])
-            .sort((a, b) => a.week - b.week);
-          const cmpCard =
-            withP.length >= 2
-              ? '<div class="card"><h3>First vs latest</h3><div class="cmp">' +
-                [withP[0], withP[withP.length - 1]]
-                  .map(
-                    (c) =>
-                      '<figure><div data-act="view" data-id="pp-' +
-                      c.week +
-                      '"><img src="' +
-                      esc(S.urls[c.photo_path]) +
-                      '" alt="Week ' +
-                      c.week +
-                      '"></div><figcaption>Week ' +
-                      c.week +
-                      "</figcaption></figure>",
-                  )
-                  .join("") +
-                "</div></div>"
-              : "";
-          const galCard = withP.length
-            ? '<div class="card"><h3>All weekly photos</h3><div class="grid p34">' +
-              withP
-                .map(
-                  (c) =>
-                    '<figure class="tile"><div data-act="view" data-id="pp-' +
-                    c.week +
-                    '" style="width:100%;height:100%"><img loading="lazy" src="' +
-                    esc(S.urls[c.photo_path]) +
-                    '" alt=""></div><div class="cap"><span>Week ' +
-                    c.week +
-                    "</span></div></figure>",
-                )
-                .join("") +
-              "</div></div>"
-            : "";
-          return (
-            '<div class="card"><select id="ci-week">' +
-            opts +
-            "</select>" +
-            '<label class="f">Date</label><input id="ci-date" type="date" value="' +
-            esc(cur.checked_on || todayStr()) +
-            '">' +
-            '<label class="f">Body weight (kg)</label><input id="ci-w" type="text" inputmode="decimal" value="' +
-            esc(cur.body_weight == null ? "" : cur.body_weight) +
-            '">' +
-            '<label class="f">Average daily steps</label><input id="ci-s" type="text" inputmode="numeric" value="' +
-            esc(cur.steps == null ? "" : cur.steps) +
-            '">' +
-            '<label class="f">Days trained (of 6)</label><input id="ci-d" type="text" inputmode="numeric" value="' +
-            esc(cur.days_trained == null ? "" : cur.days_trained) +
-            '">' +
-            '<label class="f">Notes</label><textarea id="ci-n">' +
-            esc(cur.notes || "") +
-            "</textarea>" +
-            '<button class="btn primary block" style="margin-top:16px" data-act="save-ci">Save check-in</button></div>' +
-            photoCard +
-            cmpCard +
-            galCard +
-            (pts.length
-              ? '<div class="card"><h3>Body weight</h3>' +
-                lineChart(pts, "kg") +
-                "</div>"
-              : "") +
-            (rows
-              ? '<div class="card"><table><tr><th>Week</th><th>kg</th><th>Change</th><th>Steps</th><th>Days</th></tr>' +
-                rows +
-                "</table></div>"
-              : "")
-          );
+          const date = S.ciDate || todayStr();
+          const cur = S.checkins.find((c) => c.checked_on === date) || {};
+          const withW = S.checkins.filter((c) => c.body_weight != null).sort((a,b) => a.checked_on.localeCompare(b.checked_on));
+          const pts = withW.map((c) => ({ x: c.checked_on.slice(5), y: +c.body_weight }));
+          const rows = S.checkins.slice().sort((a,b) => b.checked_on.localeCompare(a.checked_on)).map((c) => '<tr><td>' + esc(c.checked_on) + '</td><td>' + (c.body_weight == null ? '–' : c.body_weight) + '</td><td>' + (c.steps == null ? '–' : Number(c.steps).toLocaleString()) + '</td><td>' + esc(c.feeling || '–') + '</td></tr>').join('');
+          await ensureUrls(S.checkins.filter((c) => c.photo_path).map((c) => c.photo_path), true);
+          const photo = cur.photo_path && S.urls[cur.photo_path] ? '<div class="pp"><img src="' + esc(S.urls[cur.photo_path]) + '" alt="Daily check-in photo"></div>' : '';
+          return '<div class="card"><h3>Daily check-in</h3><div class="muted">Log today’s weight, yesterday’s steps, how you feel, and an optional photo.</div>' +
+            '<label class="f">Date</label><input id="ci-date" type="date" value="' + esc(date) + '">' +
+            '<label class="f">Daily weight (kg)</label><input id="ci-w" type="number" step="0.1" inputmode="decimal" value="' + esc(cur.body_weight == null ? '' : cur.body_weight) + '">' +
+            '<label class="f">Yesterday’s steps</label><input id="ci-steps" type="number" min="0" step="1" inputmode="numeric" value="' + esc(cur.steps == null ? '' : cur.steps) + '">' +
+            '<label class="f">Feeling</label><select id="ci-feeling"><option value="">Choose how you feel</option>' + ['Great','Good','Okay','Tired','Low'].map((x) => '<option' + (cur.feeling === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+            '<label class="f">Notes (optional)</label><textarea id="ci-n">' + esc(cur.notes || '') + '</textarea>' +
+            '<button class="btn primary block" style="margin-top:16px" data-act="save-ci">Save daily check-in</button>' +
+            '<div class="actions"><label class="btn">' + icon('camera',20) + (photo ? ' Replace photo' : ' Add photo') + '<input type="file" accept="image/*" hidden data-act="upload-progress"></label>' + (photo ? '<button class="btn" data-act="remove-progress">Remove photo</button>' : '') + '</div>' + photo + '</div>' +
+            (pts.length ? '<div class="card"><h3>Daily weight</h3>' + lineChart(pts,'kg') + '</div>' : '') +
+            (rows ? '<div class="card"><h3>Check-in history</h3><div style="overflow-x:auto"><table><tr><th>Date</th><th>kg</th><th>Steps</th><th>Feeling</th></tr>' + rows + '</table></div></div>' : '');
         }
-
         /* ---------- UI: shell ---------- */
         function renderLogin(msg) {
           $("#app").innerHTML =
@@ -2258,7 +2124,7 @@
           $("#app").innerHTML =
             '<header><div><div class="title">Gym Log</div><div class="sub">Week ' +
             S.week +
-            " · " +
+            " Â· " +
             new Date().toLocaleDateString(undefined, {
               weekday: "short",
               day: "numeric",
@@ -2423,9 +2289,9 @@
               esc(raw) +
               '"><span>' +
               icon("plus", 18) +
-              " Use “" +
+              " Use â€œ" +
               esc(raw) +
-              "” as my own</span></button>";
+              "â€ as my own</span></button>";
           }
           html += rows.slice(0, 80).join("");
           if (!rows.length && !raw)
@@ -2446,7 +2312,7 @@
         }
 
         async function rerenderKeepingForm() {
-          const ids = ["ci-date", "ci-w", "ci-s", "ci-d", "ci-n"];
+          const ids = ["ci-date", "ci-w", "ci-steps", "ci-feeling", "ci-n"];
           const snap = ids.map((id) => [
             id,
             $("#" + id) ? $("#" + id).value : null,
@@ -2504,7 +2370,7 @@
             }
             const note = card.querySelector(".note").value.trim() || null;
             el.disabled = true;
-            el.textContent = "Saving…";
+            el.textContent = "Savingâ€¦";
             try {
               const row = await api.saveLog({
                 exercise_id: e.id,
@@ -2524,7 +2390,7 @@
               const bar = $(".bar i");
               if (bar)
                 bar.style.width = Math.round((n / day.length) * 100) + "%";
-              el.textContent = "Saved ✓";
+              el.textContent = "Saved âœ“";
             } catch (err) {
               console.error(err);
               toast(
@@ -2536,7 +2402,7 @@
             }
             el.disabled = false;
             setTimeout(() => {
-              if (el.textContent === "Saved ✓") el.textContent = "Save";
+              if (el.textContent === "Saved âœ“") el.textContent = "Save";
             }, 1800);
           },
           async "edit-target"(el) {
@@ -2570,7 +2436,7 @@
                 );
                 continue;
               }
-              toast("Uploading " + n + " of " + files.length + "…", true);
+              toast("Uploading " + n + " of " + files.length + "â€¦", true);
               try {
                 const body = kind === "photo" ? await shrinkImage(f) : f;
                 const m = await api.addMedia(body, {
@@ -2589,7 +2455,7 @@
                 toast("Upload failed: " + errMsg(err));
               }
             }
-            if (okc) toast("Saved ✓");
+            if (okc) toast("Saved âœ“");
           },
           view(el) {
             const m = mediaById(el.dataset.id),
@@ -2636,34 +2502,16 @@
             toast("Deleted");
           },
           async "save-ci"(el) {
-            const wk = parseInt($("#ci-week").value, 10);
-            const row = {
-              week: wk,
-              checked_on: $("#ci-date").value || todayStr(),
-              body_weight: num($("#ci-w").value),
-              steps:
-                num($("#ci-s").value) == null
-                  ? null
-                  : Math.round(num($("#ci-s").value)),
-              days_trained:
-                num($("#ci-d").value) == null
-                  ? null
-                  : Math.round(num($("#ci-d").value)),
-              notes: $("#ci-n").value.trim() || null,
-            };
+            const date = $("#ci-date").value || todayStr();
+            const row = { checked_on: date, body_weight: num($("#ci-w").value), steps: num($("#ci-steps").value), feeling: $("#ci-feeling").value || null, notes: $("#ci-n").value.trim() || null };
             el.disabled = true;
             try {
               const saved = await api.saveCheckin(row);
-              const i = S.checkins.findIndex((c) => c.week === saved.week);
-              if (i >= 0) S.checkins[i] = saved;
-              else S.checkins.push(saved);
-              S.ciWeek = wk;
-              toast("Check-in saved ✓");
-              renderTab();
-            } catch (err) {
-              console.error(err);
-              toast("Could not save: " + errMsg(err));
-            }
+              const i = S.checkins.findIndex((c) => c.checked_on === saved.checked_on);
+              if (i >= 0) S.checkins[i] = saved; else S.checkins.push(saved);
+              S.ciDate = date;
+              toast("Daily check-in saved"); renderTab();
+            } catch (err) { console.error(err); toast("Could not save: " + errMsg(err)); }
             el.disabled = false;
           },
           menu() {
@@ -2700,7 +2548,7 @@
             box.innerHTML =
               '<div class="box"><div class="row" style="align-items:center"><h3>Add to Day ' +
               d.day +
-              " · " +
+              " Â· " +
               esc(d.name) +
               '</h3><button class="x" data-act="close-sheet" aria-label="Close">' +
               icon("close", 20) +
@@ -2709,7 +2557,7 @@
               icon("search", 22) +
               '<input id="ax-search" type="search" placeholder="Search ' +
               LIBRARY.length +
-              ' exercises…" autocomplete="off"></div>' +
+              ' exercisesâ€¦" autocomplete="off"></div>' +
               '<div class="chips" id="ax-groups" style="margin:0;padding-bottom:0">' +
               groups
                 .map(
@@ -2729,6 +2577,9 @@
               '<div><label class="f" style="margin-top:0">Exercise name</label><input id="ax-name" type="text" placeholder="Name" autocomplete="off"></div>' +
               '<div><label class="f" style="margin-top:0">Target (optional)</label><input id="ax-target" type="text" placeholder="e.g. 3x12" autocomplete="off"></div>' +
               '<div><label class="f" style="margin-top:0">How you log it</label><select id="ax-kind"><option value="lift">Sets: weight and reps</option><option value="timed">Timed: minutes</option></select></div>' +
+              '<div><label class="f" style="margin-top:0">Pair as superset with (optional)</label><select id="ax-superset"><option value="">No superset</option>' +
+              S.exercises.filter((e) => e.day === d.day).map((e) => '<option value="' + esc(e.id) + '">' + esc(e.name) + '</option>').join("") +
+              '</select></div>' +
               '<button class="btn primary block" data-act="ax-save">Add exercise</button>' +
               '<button class="btn block" data-act="close-sheet">Cancel</button></div>';
             document.body.appendChild(box);
@@ -2788,6 +2639,7 @@
                 name: name,
                 target: $("#ax-target").value.trim() || null,
                 kind: $("#ax-kind").value,
+                superset_with: $("#ax-superset").value || null,
               });
               S.exercises.push(row);
               S.exercises.sort(
@@ -2826,40 +2678,40 @@
             const f = (el.files || [])[0];
             el.value = "";
             if (!f) return;
-            const wk = parseInt($("#ci-week").value, 10),
-              cur = S.checkins.find((c) => c.week === wk);
-            toast("Saving photo…", true);
+            const date = $("#ci-date").value || todayStr(),
+              cur = S.checkins.find((c) => c.checked_on === date);
+            toast("Saving photoâ€¦", true);
             try {
               const body = await shrinkImage(f);
               const row = await api.uploadProgress(
                 body,
-                wk,
+                date,
                 cur && cur.photo_path,
                 f.name,
               );
               if (cur && cur.photo_path) delete S.urls[cur.photo_path];
-              const i = S.checkins.findIndex((c) => c.week === row.week);
+              const i = S.checkins.findIndex((c) => c.checked_on === row.checked_on);
               if (i >= 0) S.checkins[i] = Object.assign(S.checkins[i], row);
               else S.checkins.push(row);
-              S.ciWeek = wk;
+              S.ciDate = date;
               // Resolve the new storage path before rendering the image.
               await ensureUrls([row.photo_path], true);
               await rerenderKeepingForm();
-              toast("Photo saved ✓");
+              toast("Photo saved âœ“");
             } catch (err) {
               console.error(err);
               toast("Could not save the photo: " + errMsg(err));
             }
           },
           async "remove-progress"() {
-            const wk = parseInt($("#ci-week").value, 10),
-              cur = S.checkins.find((c) => c.week === wk);
+            const date = $("#ci-date").value || todayStr(),
+              cur = S.checkins.find((c) => c.checked_on === date);
             if (!cur || !cur.photo_path) return;
-            if (!confirm("Remove the photo for week " + wk + "?")) return;
-            await api.removeProgress(wk, cur.photo_path);
+            if (!confirm("Remove this day’s photo?")) return;
+            await api.removeProgress(date, cur.photo_path);
             delete S.urls[cur.photo_path];
             cur.photo_path = null;
-            S.ciWeek = wk;
+            S.ciDate = date;
             await rerenderKeepingForm();
             toast("Photo removed");
           },
@@ -2881,7 +2733,7 @@
             }
             S.settings = await api.setStart(v.trim());
             S.week = weekOf(todayStr(), S.settings.start_date);
-            S.ciWeek = null;
+            S.ciDate = todayStr();
             el.closest(".sheet").remove();
             renderShell();
           },
@@ -2903,7 +2755,7 @@
               $("#lerr").textContent = "Enter your email and password.";
               return;
             }
-            $("#lerr").textContent = "Signing in…";
+            $("#lerr").textContent = "Signing inâ€¦";
             try {
               const r = await api.signIn(email, pw);
               S.user = r.user;
@@ -2920,7 +2772,7 @@
                 "Enter an email and a password of 6+ characters.";
               return;
             }
-            $("#lerr").textContent = "Creating account…";
+            $("#lerr").textContent = "Creating accountâ€¦";
             try {
               const r = await api.signUp(email, pw);
               if (r.session) {
@@ -2969,8 +2821,8 @@
             else if (el.id === "prog-sel") {
               S.progEx = el.value;
               renderTab();
-            } else if (el.id === "ci-week") {
-              S.ciWeek = parseInt(el.value, 10);
+            } else if (el.id === "ci-date") {
+              S.ciDate = el.value;
               renderTab();
             }
           } catch (e) {
@@ -2993,14 +2845,14 @@
         /* ---------- boot ---------- */
         async function start() {
           $("#app").innerHTML =
-            '<div class="empty">Loading your workouts…</div>';
+            '<div class="empty">Loading your workoutsâ€¦</div>';
           try {
             await loadAll();
             renderShell();
           } catch (e) {
             console.error(e);
             $("#app").innerHTML =
-              '<div class="login"><div class="big">Couldn’t load</div><p class="muted">' +
+              '<div class="login"><div class="big">Couldnâ€™t load</div><p class="muted">' +
               esc(errMsg(e)) +
               "</p>" +
               '<p class="muted">If this says a table does not exist, run <code>supabase_setup.sql</code> in Supabase first.</p>' +
@@ -3050,3 +2902,4 @@
     </script>
   </body>
 </html>
+

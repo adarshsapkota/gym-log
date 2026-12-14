@@ -89,7 +89,13 @@ Leave `config.js` as it is (with the placeholders). The pipeline fills in your r
 - **Photo / video:** attach it to the exercise right there.
 - **Search:** type an exercise (bench) or a day (push, legs) to see its photos and videos. Tap one to open it.
 - **Save to phone:** open a photo or video and tap **Save to phone**.
-- **Progress** and **Check-in:** weekly charts and body weight, steps and days trained.
+- **Progress** and **Check-in:** daily weight, yesterday’s steps, a feeling, optional notes, and one photo per day.
+
+### Existing Supabase projects: daily check-in update
+Before deploying the daily check-in version, run `daily_checkins_migration.sql` once in Supabase **SQL Editor**. It adds a date-based table and leaves your older weekly check-ins untouched. New installs get this table from `supabase_setup.sql`.
+
+### Sending Apple Watch data from iPhone
+The Watch writes steps and weight to Apple Health. An iPhone **Shortcuts** personal automation can read yesterday’s step total and today’s weight on a schedule. To write those values into Gym Log automatically, Shortcuts also needs a private authenticated connection to the app’s Supabase database; the app currently has no Shortcut endpoint or credential handoff. Don’t put a Supabase service role key in a Shortcut. For now, enter the daily values in Check-in, or use Shortcuts to collect them and open Gym Log as a reminder. A safe fully automatic connection needs a small authenticated server endpoint (for example a Supabase Edge Function) and an app-specific secret; that endpoint can upsert only the signed-in user’s daily row.
 
 ---
 
