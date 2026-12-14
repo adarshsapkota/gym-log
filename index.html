@@ -1623,7 +1623,7 @@
             : s
                 .map(
                   (x) =>
-                    (x.w == null ? "â€“" : x.w) + "Ã—" + (x.r == null ? "â€“" : x.r),
+                    (x.w == null ? "–" : x.w) + " × " + (x.r == null ? "–" : x.r),
                 )
                 .join(" Â· ");
         }
@@ -1668,7 +1668,7 @@
             "</b>" +
             '<input type="text" inputmode="decimal" placeholder="kg" data-f="w" value="' +
             esc(s.w == null ? "" : s.w) +
-            '"><span>Ã—</span>' +
+            '"><span>×</span>' +
             '<input type="text" inputmode="numeric" placeholder="reps" data-f="r" value="' +
             esc(s.r == null ? "" : s.r) +
             '">' +
@@ -2054,7 +2054,7 @@
             lineChart(pts, unit) +
             "</div>" +
             '<div class="card"><table><tr><th>Week</th><th>Date</th><th>' +
-            (e.kind === "timed" ? "Time" : "Sets (kg Ã— reps)") +
+            (e.kind === "timed" ? "Time" : "Sets (kg × reps)") +
             "</th></tr>" +
             logs
               .slice()
