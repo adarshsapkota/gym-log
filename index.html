@@ -749,6 +749,16 @@
           radial-gradient(ellipse at 8% 0%, rgba(205, 208, 255, .28), transparent 34rem),
           var(--bg);
       }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: .10;
+        background: url("gym-background.jpg") center 48% / min(78vw, 520px) auto no-repeat;
+      }
+      #app { position: relative; z-index: 1; }
       header {
         padding-top: calc(env(safe-area-inset-top) + 14px);
         padding-bottom: 12px;
@@ -874,6 +884,7 @@
       :root[data-theme="dark"] body {
         background: radial-gradient(ellipse at 8% 0%, rgba(104, 103, 170, .14), transparent 34rem), var(--bg);
       }
+      :root[data-theme="dark"] body::before { opacity: .07; }
       :root[data-theme="dark"] header { background: rgba(25, 26, 36, .88); border-color: #343541; }
       :root[data-theme="dark"] nav { background: rgba(36, 37, 48, .96); border-color: #393a49; }
       :root[data-theme="dark"] .iconbtn,

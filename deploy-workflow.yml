@@ -46,7 +46,7 @@ jobs:
       - name: Build the site with your Supabase settings
         run: |
           mkdir site
-          cp index.html manifest.json sw.js icon-192.png icon-512.png site/
+          cp index.html manifest.json sw.js icon-192.png icon-512.png gym-background.jpg site/
           printf "window.APP_CONFIG = { SUPABASE_URL: '%s', SUPABASE_ANON_KEY: '%s' };\n" "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > site/config.js
 
       - uses: actions/upload-pages-artifact@v3
