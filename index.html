@@ -755,8 +755,8 @@
         inset: 0;
         z-index: 0;
         pointer-events: none;
-        opacity: .10;
-        background: url("gym-background.jpg") center 48% / min(78vw, 520px) auto no-repeat;
+        opacity: .16;
+        background: url("gym-background.jpg") center 48% / min(92vw, 640px) auto no-repeat;
       }
       #app { position: relative; z-index: 1; }
       header {
@@ -884,13 +884,21 @@
       :root[data-theme="dark"] body {
         background: radial-gradient(ellipse at 8% 0%, rgba(104, 103, 170, .14), transparent 34rem), var(--bg);
       }
-      :root[data-theme="dark"] body::before { opacity: .07; }
+      :root[data-theme="dark"] body::before { opacity: .12; }
       :root[data-theme="dark"] header { background: rgba(25, 26, 36, .88); border-color: #343541; }
       :root[data-theme="dark"] nav { background: rgba(36, 37, 48, .96); border-color: #393a49; }
       :root[data-theme="dark"] .iconbtn,
       :root[data-theme="dark"] .searchbox input { background: var(--card); border-color: var(--p-line); color: var(--text); }
       :root[data-theme="dark"] .card { border-color: #393a49; }
       :root[data-theme="dark"] .card.done { background: linear-gradient(145deg, #242a2b, #242530); }
+      .card {
+        background: rgba(255, 255, 255, .78);
+        -webkit-backdrop-filter: blur(7px);
+        backdrop-filter: blur(7px);
+      }
+      .card.done { background: rgba(255, 255, 255, .82); }
+      :root[data-theme="dark"] .card { background: rgba(36, 37, 48, .80); }
+      :root[data-theme="dark"] .card.done { background: rgba(36, 42, 43, .84); }
       :root[data-theme="dark"] input,
       :root[data-theme="dark"] select,
       :root[data-theme="dark"] textarea,
@@ -1630,13 +1638,13 @@
           const s = (l && l.sets) || [];
           if (!s.length) return "â€”";
           return kind === "timed"
-            ? s.map((x) => x.m + " min").join(" Â· ")
+            ? s.map((x) => x.m + " min").join(" · ")
             : s
                 .map(
                   (x) =>
                     (x.w == null ? "–" : x.w) + " × " + (x.r == null ? "–" : x.r),
                 )
-                .join(" Â· ");
+                .join(" · ");
         }
         function metric(l, kind) {
           const s = (l && l.sets) || [];
@@ -1662,7 +1670,7 @@
             unit: "reps",
           };
         }
-        const dayLabel = (e) => "Day " + e.day + " Â· " + e.day_name;
+        const dayLabel = (e) => "Day " + e.day + " · " + e.day_name;
 
         /* ---------- UI: pieces ---------- */
         function setRow(i, s, kind) {
@@ -1703,7 +1711,7 @@
           const cap = withCap
             ? '<div class="cap"><span>Wk ' +
               (m.week || "?") +
-              " Â· " +
+              " · " +
               esc(shortDate(m.created_at)) +
               '</span><button data-act="del-media" data-id="' +
               m.id +
@@ -2135,7 +2143,7 @@
           $("#app").innerHTML =
             '<header><div><div class="title">Gym Log</div><div class="sub">Week ' +
             S.week +
-            " Â· " +
+            " · " +
             new Date().toLocaleDateString(undefined, {
               weekday: "short",
               day: "numeric",
@@ -2559,7 +2567,7 @@
             box.innerHTML =
               '<div class="box"><div class="row" style="align-items:center"><h3>Add to Day ' +
               d.day +
-              " Â· " +
+              " · " +
               esc(d.name) +
               '</h3><button class="x" data-act="close-sheet" aria-label="Close">' +
               icon("close", 20) +
