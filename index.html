@@ -12,6 +12,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Gym Log" />
     <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="muscle-explorer.css" />
     <link rel="apple-touch-icon" href="icon-192.png" />
     <title>Gym Log</title>
     <style>
@@ -40,46 +41,6 @@
         box-sizing: border-box;
         -webkit-tap-highlight-color: transparent;
       }
-      .mx { padding: 4px 2px 80px; }
-      .mx-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-      .mx-head h2 { margin:8px 0 2px; } .mx-head p,.mx-panel>p { color:var(--mute); margin:0 0 12px; }
-      .mx-toggle,.mx-filters { display:flex; gap:8px; }
-      .mx-toggle button { border:1px solid var(--p-line); border-radius:20px; background:var(--card); padding:8px 13px; color:var(--text); }
-      .mx-toggle button.on { background:var(--p-deep); color:white; }
-      .mx-search { display:block; margin:12px 0; color:var(--mute); font-size:13px; }
-      .mx-search input { display:block; width:100%; margin-top:4px; }
-      .mx-layout { display:grid; grid-template-columns:minmax(240px, .85fr) minmax(300px,1.15fr); gap:16px; align-items:start; }
-      .mx-map,.mx-panel { background:var(--card); border:1px solid var(--p-line); border-radius:18px; padding:14px; box-shadow:var(--shadow); }
-      .mx-body { display:block; width:100%; max-width:420px; height:auto; margin:auto; }
-      .mx-body.mx-front { aspect-ratio:980 / 1540; }
-      .mx-body.mx-back { aspect-ratio:963 / 1535; }
-      .mx-silhouette { fill:#e4e6f4; stroke:#c4c7df; stroke-width:1.5; }
-      .mx-target { cursor:pointer; outline:none; }
-      .mx-hit { fill:rgba(212,175,55,.01); stroke:transparent; }
-      .mx-marker { fill:rgba(212,175,55,.42); stroke:rgba(118,88,17,.72); stroke-width:1.1; transition:fill .16s,filter .16s; }
-      .mx-target:hover .mx-hit,.mx-target:focus .mx-hit { fill:rgba(212,175,55,.22); stroke:rgba(118,88,17,.65); stroke-width:1.5; }
-      .mx-target:hover .mx-marker,.mx-target:focus .mx-marker,.mx-target.selected .mx-marker { fill:rgba(212,175,55,.82); stroke:#765811; stroke-width:1.8; filter:drop-shadow(0 0 4px #D4AF37); }
-      .mx-legend { text-align:center; color:var(--mute); font-size:12px; }
-      .mx-muscle-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; max-width:420px; margin:12px auto 0; }
-      .mx-muscle-chip { min-height:40px; padding:7px 5px; border:1px solid var(--p-line); border-radius:12px; background:var(--bg); color:var(--text); font-size:13px; font-weight:650; }
-      .mx-muscle-chip:hover,.mx-muscle-chip.on { background:#D4AF37; border-color:#98751c; color:#332805; }
-      .mx-credit { display:block; max-width:380px; margin:6px auto 0; text-align:center; color:var(--mute); font-size:10px; }
-      .mx-credit a { color:inherit; }
-      .mx-panel h3 { margin:0 0 4px; }.mx-panel select { min-width:0; flex:1; }
-      .mx-close { display:none; float:right; border:0; border-radius:50%; width:34px; height:34px; background:var(--p-soft); color:var(--text); font-size:24px; line-height:1; }
-      .mx-exercise { position:relative; margin-top:10px; padding:13px; border:1px solid var(--p-line); border-radius:14px; background:var(--bg); }
-      .mx-exercise h4 { margin:2px 0 5px; }.mx-exercise p { margin:4px 0; }.mx-exercise>div { color:var(--mute); font-size:13px; }
-      .mx-exercise.mx-best { border-color:#D4AF37; background:linear-gradient(135deg,rgba(212,175,55,.19),var(--card) 70%); box-shadow:0 0 18px rgba(212,175,55,.28); }
-      .mx-badge { display:inline-block; padding:3px 8px; border-radius:20px; color:#624b08; background:#D4AF37; font-size:11px; font-weight:800; }
-      .mx-tip { color:var(--mute); font-size:13px; }
-      .mx-parts { margin:14px 0; padding:12px; border:1px solid var(--p-line); border-radius:14px; background:var(--bg); }
-      .mx-parts h4 { margin:0 0 8px; font-size:14px; }
-      .mx-region-list { display:grid; gap:7px; }
-      .mx-region { padding:8px 10px; border:1px solid var(--p-line); border-radius:11px; background:var(--card); }
-      .mx-region strong { font-size:13px; }.mx-region p { margin:3px 0 0; color:var(--mute); font-size:12px; line-height:1.4; }
-      .mx-empty,.mx-error { padding:20px; color:var(--mute); }.mx-error button { display:block; margin:8px 0; }
-      .mx-skeleton { display:grid; gap:10px; padding:18px; }.mx-skeleton i { height:58px; border-radius:12px; background:linear-gradient(90deg,#eceef8,#fff,#eceef8); animation:mxpulse 1.2s infinite; }
-      @keyframes mxpulse { 50% { opacity:.45; } }
       .pr-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin:10px 0 16px; }
       .pr-badge { display:flex; align-items:center; gap:12px; min-width:0; padding:12px; border:1px solid #e1c96e; border-radius:16px; background:linear-gradient(145deg,#fffdf3,#fff 72%); box-shadow:0 5px 14px rgba(134,107,29,.12); }
       .pr-medal { position:relative; display:grid; place-items:center; flex:0 0 46px; width:46px; height:46px; border:3px solid #fff4c2; border-radius:50%; background:radial-gradient(circle at 35% 28%,#ffe98a,#D4AF37 58%,#9a7617); color:#fffdf5; font-size:22px; font-weight:900; text-shadow:0 1px 2px #74580f; box-shadow:0 0 0 2px #c19a24,0 3px 7px #0002; }
@@ -89,7 +50,6 @@
       .pr-copy { min-width:0; flex:1; }.pr-name { overflow:hidden; color:var(--text); font-size:14px; font-weight:750; text-overflow:ellipsis; white-space:nowrap; }
       .pr-value { display:inline-block; margin-top:3px; padding:2px 8px; border-radius:20px; background:#f6e8ad; color:#634d0c; font-size:12px; font-weight:800; }
       .pr-date { margin-top:3px; color:var(--mute); font-size:11px; }
-      @media(max-width:700px) { .mx-layout { grid-template-columns:1fr; }.mx-map { padding:8px; }.mx-body { max-width:none; }.mx-muscle-list { grid-template-columns:repeat(3,minmax(0,1fr)); }.mx-panel { display:none; }.mx-panel.mx-open { display:block; position:fixed; z-index:20; left:12px; right:12px; bottom:12px; max-height:72vh; overflow:auto; box-shadow:0 0 0 100vmax rgba(20,20,35,.55),var(--shadow); }.mx-close { display:block; } }
       html {
         -webkit-text-size-adjust: 100%;
       }
@@ -2262,7 +2222,18 @@
           if (t !== tok) return;
           m.innerHTML = html;
           if (S.tab === "search") renderResults();
-          if (S.tab === "muscles") window.MuscleExplorer.mount($("#muscle-explorer"), sb);
+          if (S.tab === "muscles") {
+            const explorerRoot = $("#muscle-explorer");
+            if (typeof window.MuscleExplorer?.mount === "function") {
+              window.MuscleExplorer.mount(explorerRoot, sb);
+            } else {
+              explorerRoot.innerHTML =
+                '<div class="empty">Muscle Explorer could not load. Reload the page and try again.</div>';
+              console.error(
+                "Muscle Explorer script did not load. Check that muscle-explorer.js is included in the deployment."
+              );
+            }
+          }
         }
 
         /* ---------- actions ---------- */

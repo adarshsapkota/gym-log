@@ -1,6 +1,6 @@
 // Keeps the app shell available when the connection is weak. Data and media always come live from Supabase.
-const CACHE = 'gym-log-v5';
-const SHELL = ['./', './index.html', './config.js', './muscle-explorer.js', './assets/anatomy-front.png', './assets/anatomy-back.png', './manifest.json', './icon-192.png', './icon-512.png', './gym-background.jpg'];
+const CACHE = 'gym-log-v6';
+const SHELL = ['./', './index.html', './config.js', './muscle-explorer.js', './muscle-explorer.css', './assets/anatomy-front.png', './assets/anatomy-back.png', './manifest.json', './icon-192.png', './icon-512.png', './gym-background.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})));
