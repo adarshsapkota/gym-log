@@ -7,6 +7,28 @@ Do the steps in order. About 20 to 30 minutes the first time.
 
 ## Part 1: Supabase (database and storage)
 
+### Muscle Explorer tables
+1. In **SQL Editor**, run `migrations/202612150001_muscle_explorer.sql`.
+2. Run `seed_muscle_explorer.sql` to add the public muscle and exercise catalog.
+3. The catalog is public read-only through RLS. Keep all write operations in the SQL Editor/dashboard or service role.
+4. The exercise catalog table is named `muscle_exercises` because this app already has a separate `exercises` table for workout plans. The Explorer reads from `muscle_exercises`.
+5. To add the muscle-region explanations, rerun the migration and seed files after updating the app. Both are safe to rerun.
+
+The Explorer is available from the **Muscles** item in the app's bottom navigation. In this repository the UI is a single-page vanilla JavaScript app, so its route/menu entry is the `tabs` list in `index.html`'s `renderShell()` function; `muscle-explorer.js` implements the feature.
+
+The Explorer uses `assets/anatomy-front.png` and `assets/anatomy-back.png`, transparent-background versions of the images supplied for this project. The `regions` JSONB field in `muscles` stores the explanations for muscle heads and regions, so those descriptions load from Supabase with the muscle catalog.
+
+### Manual Muscle Explorer checklist
+- Open **Muscles** and confirm muscles load from Supabase.
+- Toggle Front/Back and confirm the muscle map changes.
+- Select a muscle with mouse, then use Tab and Enter/Space to select one by keyboard.
+- Search a muscle by its name and an alias (for example, `pecs`) and confirm the view switches when needed.
+- Confirm exercise details load only after selecting a muscle, and the best exercise has a gold badge and highlight.
+- Apply difficulty and equipment filters; if the best option is filtered out, confirm the first remaining ranked match gets the gold highlight.
+- Check a filter combination with no matches and confirm the empty message appears.
+- Temporarily disable network access or use an invalid table name in a local test environment; confirm the retry control appears for failures.
+- Check desktop side-by-side map/panel and the mobile exercise dialog layout.
+
 ### 1. Create the project
 1. Go to supabase.com and sign up.
 2. Tap **New project**, pick a name (for example `gym-log`), choose the region closest to you, and set a database password. Save the password somewhere safe.
