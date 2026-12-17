@@ -41,15 +41,72 @@
         box-sizing: border-box;
         -webkit-tap-highlight-color: transparent;
       }
-      .pr-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin:10px 0 16px; }
-      .pr-badge { display:flex; align-items:center; gap:12px; min-width:0; padding:12px; border:1px solid #e1c96e; border-radius:16px; background:linear-gradient(145deg,#fffdf3,#fff 72%); box-shadow:0 5px 14px rgba(134,107,29,.12); }
-      .pr-medal { position:relative; display:grid; place-items:center; flex:0 0 46px; width:46px; height:46px; border:3px solid #fff4c2; border-radius:50%; background:radial-gradient(circle at 35% 28%,#ffe98a,#D4AF37 58%,#9a7617); color:#fffdf5; font-size:22px; font-weight:900; text-shadow:0 1px 2px #74580f; box-shadow:0 0 0 2px #c19a24,0 3px 7px #0002; }
-      .pr-medal:before,.pr-medal:after { position:absolute; z-index:0; bottom:-10px; width:13px; height:16px; content:""; background:#8770b8; }
-      .pr-medal:before { left:7px; transform:rotate(14deg); clip-path:polygon(0 0,100% 0,72% 100%,30% 75%); }
-      .pr-medal:after { right:7px; transform:rotate(-14deg); clip-path:polygon(0 0,100% 0,70% 75%,28% 100%); }
-      .pr-copy { min-width:0; flex:1; }.pr-name { overflow:hidden; color:var(--text); font-size:14px; font-weight:750; text-overflow:ellipsis; white-space:nowrap; }
-      .pr-value { display:inline-block; margin-top:3px; padding:2px 8px; border-radius:20px; background:#f6e8ad; color:#634d0c; font-size:12px; font-weight:800; }
-      .pr-date { margin-top:3px; color:var(--mute); font-size:11px; }
+      .card.pr-panel { position:relative; overflow:hidden; border-color:#d8d7fa; background:linear-gradient(145deg,#fff 35%,#f3f2ff); }
+      .pr-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+      .pr-heading h3 { margin:0; }
+      .pr-count { flex:0 0 auto; padding:5px 10px; border:1px solid #dcdafa; border-radius:999px; background:#eeedff; color:#514c9b; font-size:11px; font-weight:850; letter-spacing:.06em; text-transform:uppercase; }
+      .pr-intro { margin:5px 0 14px; }
+      .pr-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px; margin:0 0 4px; }
+      .pr-grid[hidden] { display:none; }
+      .pr-badge { position:relative; display:flex; align-items:center; gap:15px; min-width:0; min-height:106px; padding:16px; overflow:hidden; border:1px solid #dcdafa; border-radius:18px; background:linear-gradient(125deg,#f1efff,#fff 72%); box-shadow:0 6px 18px rgba(77,70,154,.11); }
+      .pr-badge:before { position:absolute; inset:0 auto 0 0; width:4px; content:""; background:linear-gradient(180deg,#8a83e8,#69bda8); }
+      .pr-medal { position:relative; z-index:1; display:grid; place-items:center; flex:0 0 48px; width:48px; height:48px; border:3px solid #fff; border-radius:50%; background:radial-gradient(circle at 35% 25%,#c5c0ff,#7971d8 58%,#514aab); color:#fff; font-size:23px; font-weight:900; text-shadow:0 1px 3px #393477; box-shadow:0 0 0 2px #aaa5ed,0 5px 12px rgba(72,65,151,.25); }
+      .pr-medal:before,.pr-medal:after { position:absolute; z-index:-1; bottom:-11px; width:14px; height:17px; content:""; background:#64b99f; }
+      .pr-medal:before { left:5px; transform:rotate(14deg); clip-path:polygon(0 0,100% 0,72% 100%,30% 75%); }
+      .pr-medal:after { right:5px; transform:rotate(-14deg); clip-path:polygon(0 0,100% 0,70% 75%,28% 100%); }
+      .pr-copy { min-width:0; flex:1; }.pr-name { display:-webkit-box; overflow:hidden; color:var(--text); font-size:15px; font-weight:800; line-height:1.25; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+      .pr-value { display:inline-block; margin-top:7px; padding:4px 10px; border-radius:999px; background:#5d579f; color:#fff; font-size:13px; font-weight:850; letter-spacing:.01em; box-shadow:0 2px 7px rgba(77,70,154,.2); }
+      .pr-date { margin-top:5px; color:var(--mute); font-size:11px; font-weight:600; }
+      .pr-more-btn { display:block; margin:12px auto 0; padding:8px 14px; border:1px solid #dcdafa; border-radius:999px; background:#eeedff; color:#514c9b; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+      :root[data-theme="dark"] .pr-more-btn { border-color:#4a4776; background:#35334f; color:#d5d2ff; }
+      .visual-launch { margin-bottom:14px; }
+      .visual-header { display:flex; align-items:center; gap:14px; margin:2px 0 18px; }
+      .visual-header h2 { margin:0; }
+      .visual-header p { margin:3px 0 0; }
+      .visual-timeline { display:grid; gap:16px; }
+      .visual-entry { display:grid; grid-template-columns:18px minmax(0,1fr); gap:10px; min-width:0; }
+      .visual-rail { position:relative; display:flex; justify-content:center; }
+      .visual-rail:before { position:absolute; top:8px; bottom:-24px; width:2px; content:""; background:linear-gradient(var(--p),var(--p-line)); }
+      .visual-entry:last-child .visual-rail:before { display:none; }
+      .visual-rail i { position:relative; z-index:1; width:12px; height:12px; margin-top:6px; border:3px solid var(--card); border-radius:50%; background:var(--acc); box-shadow:0 0 0 2px var(--acc); }
+      .visual-card { min-width:0; padding:14px; border:1px solid var(--p-line); border-radius:18px; background:var(--card); box-shadow:var(--shadow); }
+      .visual-date-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      .visual-date-row strong { color:var(--text); font-size:15px; }
+      .visual-age { flex:0 0 auto; color:var(--p-dark); font-size:12px; font-weight:750; }
+      .visual-context { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 11px; color:var(--mute); font-size:12px; }
+      .visual-context span { padding:4px 8px; border-radius:999px; background:var(--p-soft); }
+      .visual-photo-button { display:block; width:100%; padding:0; overflow:hidden; border:0; border-radius:13px; background:var(--bg); cursor:zoom-in; }
+      .visual-photo-button img { display:block; width:100%; max-height:620px; object-fit:contain; }
+      .visual-photo-missing { padding:28px 14px; border-radius:12px; background:var(--bg); color:var(--mute); text-align:center; }
+      :root[data-theme="dark"] .visual-card { border-color:#414157; }
+      @media (max-width:420px) {
+        .visual-header { align-items:flex-start; flex-direction:column; gap:8px; }
+        .visual-header .btn { min-height:42px; }
+        .visual-card { padding:11px; }
+      }
+      .quote-splash { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:24px; overflow:auto; background:radial-gradient(ellipse at 15% 10%,rgba(185,185,242,.28),transparent 38rem),var(--bg); }
+      .quote-panel { width:min(100%,680px); padding:clamp(24px,6vw,52px); border:1px solid var(--p-line); border-radius:28px; background:var(--card); box-shadow:var(--shadow); text-align:center; }
+      .quote-brand { color:var(--p-dark); font-size:12px; font-weight:850; letter-spacing:.16em; text-transform:uppercase; }
+      .quote-text { margin:24px 0 16px; color:var(--text); font-size:clamp(21px,4.4vw,32px); font-weight:750; line-height:1.35; }
+      .quote-author { color:var(--mute); font-size:15px; font-weight:650; }
+      .quote-meter { height:4px; margin:28px 0 18px; overflow:hidden; border-radius:99px; background:var(--p-soft); }
+      .quote-meter i { display:block; width:100%; height:100%; transform:scaleX(0); transform-origin:left; background:linear-gradient(90deg,var(--p),var(--acc)); animation:quote-timer 2.7s linear both; }
+      @keyframes quote-timer { to { transform:scaleX(1); } }
+      .quote-skip { min-height:42px; padding:0 18px; border:0; border-radius:99px; background:var(--p-soft); color:var(--p-deep); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+      .loading-state { display:grid; justify-items:center; align-content:center; gap:10px; min-height:28vh; padding:28px 18px; color:var(--mute); text-align:center; }
+      .loading-spinner { width:26px; height:26px; border:3px solid var(--p-line); border-top-color:var(--p); border-radius:50%; animation:loading-spin .8s linear infinite; }
+      .loading-label { color:var(--text); font-size:14px; font-weight:700; }
+      .loading-motivation { max-width:560px; margin:2px auto 0; color:var(--mute); font-size:14px; line-height:1.5; }
+      .loading-author { color:var(--p-dark); font-size:12px; font-style:normal; font-weight:700; }
+      @keyframes loading-spin { to { transform:rotate(360deg); } }
+      :root[data-theme="dark"] .quote-panel { border-color:#414157; }
+      :root[data-theme="dark"] .quote-skip { color:var(--text); background:#343449; }
+      @media (prefers-reduced-motion: reduce) { .quote-meter i { animation:none; transform:scaleX(1); } }
+      @media (prefers-reduced-motion: reduce) { .loading-spinner { animation:none; border-top-color:var(--p-line); } }
+      :root[data-theme="dark"] .card.pr-panel { border-color:#48466e; background:linear-gradient(145deg,#272737,#22232e 72%); }
+      :root[data-theme="dark"] .pr-count { border-color:#4a4776; background:#35334f; color:#d5d2ff; }
+      :root[data-theme="dark"] .pr-badge { border-color:#46445f; background:linear-gradient(125deg,#34324a,#282934 76%); box-shadow:0 7px 20px rgba(0,0,0,.2); }
+      :root[data-theme="dark"] .pr-value { background:#7770c5; color:#fff; }
       html {
         -webkit-text-size-adjust: 100%;
       }
@@ -339,6 +396,37 @@
         min-height: 46px;
         font-size: 15px;
       }
+      .note-details { margin: 4px 0 8px; }
+      .note-details summary { width: fit-content; color:var(--mute); font-size:13px; font-weight:600; cursor:pointer; }
+      .note-details .note { margin-top:8px; }
+      .workout-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:9px; margin-top:10px; }
+      .workout-actions .btn { min-height:48px; padding:0 10px; }
+      .workout-actions .btn.primary { font-size:15px; }
+      .workout-actions.timed { grid-template-columns:1fr; }
+      .exercise-remove { display:block; margin:8px auto 0; color:var(--mute); }
+      .ax-sheet-box { gap:8px !important; max-height:92vh; max-height:min(92dvh,860px); }
+      .ax-sheet-box .ax-head { margin-bottom:0; }
+      .ax-sheet-box .ax-heading { margin:0; font-size:18px; }
+      .ax-sheet-box .ax-subtitle { margin:-4px 0 2px; }
+      .ax-search-label { display:block; margin:0 2px 5px; color:var(--mute); font-size:12px; font-weight:700; }
+      .ax-sheet-box .chips { gap:6px; padding:2px 0 8px; }
+      .ax-sheet-box .chip { min-height:38px; padding:0 13px; font-size:13px; }
+      .axlist { max-height:min(25vh,210px); }
+      .ax-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 10px; }
+      .ax-field { min-width:0; }
+      .ax-field.full { grid-column:1/-1; }
+      .ax-field label.f { margin:2px 2px 4px; font-size:12px; }
+      .ax-field input,.ax-field select { min-height:44px; border-radius:12px; }
+      .ax-sheet-actions { position:sticky; bottom:0; z-index:2; display:grid; grid-template-columns:1fr 1fr; gap:9px; padding:10px 0 max(4px,env(safe-area-inset-bottom)); border-top:1px solid var(--p-line); background:var(--card); }
+      .ax-sheet-actions .btn { min-height:48px; }
+      @media (min-width:700px) {
+        .ax-sheet { align-items:center; justify-content:center; }
+        .ax-sheet .ax-sheet-box { width:min(560px,calc(100% - 32px)); border-radius:24px; padding:22px; }
+      }
+      @media (max-width:380px) {
+        .ax-fields { grid-template-columns:1fr; }
+        .ax-field.full { grid-column:auto; }
+      }
       .axlist {
         max-height: 230px;
         overflow-y: auto;
@@ -453,8 +541,10 @@
         display: flex;
         width: 100%;
       }
+      a.btn { text-decoration:none; }
       .btn[disabled] {
         opacity: 0.6;
+        cursor: wait;
       }
       .actions {
         display: grid;
@@ -635,6 +725,8 @@
         text-align: center;
         box-shadow: var(--shadow);
       }
+      .toast.with-motivation { display:grid; gap:4px; border-radius:16px; }
+      .toast-motivation { display:block; max-width:420px; color:var(--p-mist); font-size:11px; font-weight:500; line-height:1.35; }
 
       .chart {
         width: 100%;
@@ -809,6 +901,7 @@
         box-shadow: inset 0 0 0 1.5px var(--acc), var(--shadow);
         background: linear-gradient(145deg, #fff, #fbfffd);
       }
+      .card[data-ex] > .row:first-child h3 { min-width:0; flex:1; }
       .chip { transition: background .18s ease, border-color .18s ease, transform .18s ease; }
       .chip:active { transform: scale(.97); }
       .chip.on {
@@ -954,10 +1047,11 @@
     </style>
   </head>
   <body>
-    <div id="app"><div class="empty">Loadingâ€¦</div></div>
+    <div id="app"><div class="empty">Loading…</div></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="config.js"></script>
     <script src="muscle-explorer.js"></script>
+    <script src="motivational-quotes.js"></script>
     <script>
       (function () {
         "use strict";
@@ -1250,6 +1344,24 @@
                 "'": "&#39;",
               })[c],
           );
+        let activeMotivationalQuote = null;
+        window.getGymLogLoadingQuote = () => activeMotivationalQuote;
+        function loadingState(label) {
+          const quote = activeMotivationalQuote;
+          return (
+            '<div class="loading-state" role="status" aria-live="polite"><i class="loading-spinner" aria-hidden="true"></i><div class="loading-label">' +
+            esc(label) +
+            "</div>" +
+            (quote
+              ? '<blockquote class="loading-motivation">“' +
+                esc(quote.text) +
+                '”<footer class="loading-author">— ' +
+                esc(quote.author) +
+                "</footer></blockquote>"
+              : "") +
+            "</div>"
+          );
+        }
         const ls = {
           get(k) {
             try {
@@ -1319,9 +1431,25 @@
           if (!toastEl) {
             toastEl = document.createElement("div");
             toastEl.className = "toast";
+            toastEl.setAttribute("role", "status");
+            toastEl.setAttribute("aria-live", "polite");
+            toastEl.setAttribute("aria-atomic", "true");
             document.body.appendChild(toastEl);
           }
-          toastEl.textContent = msg;
+          if (sticky && activeMotivationalQuote) {
+            toastEl.classList.add("with-motivation");
+            toastEl.innerHTML =
+              "<span>" +
+              esc(msg) +
+              '</span><small class="toast-motivation">“' +
+              esc(activeMotivationalQuote.text) +
+              "” — " +
+              esc(activeMotivationalQuote.author) +
+              "</small>";
+          } else {
+            toastEl.classList.remove("with-motivation");
+            toastEl.textContent = msg;
+          }
           toastEl.style.display = "block";
           clearTimeout(toastTimer);
           if (!sticky)
@@ -1344,6 +1472,7 @@
           urls: {},
           q: "",
           progEx: null,
+          visualProgress: false,
           ciDate: todayStr(),
         };
         let api, sb;
@@ -1631,10 +1760,12 @@
             (p) => refresh || !S.urls[p],
           );
           if (!missing.length) return;
-          try {
-            Object.assign(S.urls, await api.signedUrls(missing));
-          } catch (e) {
-            console.error(e);
+          for (let i = 0; i < missing.length; i += 100) {
+            try {
+              Object.assign(S.urls, await api.signedUrls(missing.slice(i, i + 100)));
+            } catch (e) {
+              console.error(e);
+            }
           }
         }
 
@@ -1688,7 +1819,7 @@
         function setRow(i, s, kind) {
           if (kind === "timed") {
             return (
-              '<div class="setrow"><input type="text" inputmode="decimal" placeholder="Minutes" data-f="m" value="' +
+              '<div class="setrow"><input type="number" min="0" step="0.1" inputmode="decimal" aria-label="Minutes" placeholder="Minutes" data-f="m" value="' +
               esc(s.m == null ? "" : s.m) +
               '"><span>min</span></div>'
             );
@@ -1697,10 +1828,10 @@
             '<div class="setrow"><b>' +
             i +
             "</b>" +
-            '<input type="text" inputmode="decimal" placeholder="kg" data-f="w" value="' +
+            '<input type="number" min="0" step="any" inputmode="decimal" aria-label="Set ' + i + ' weight in kilograms" placeholder="kg" data-f="w" value="' +
             esc(s.w == null ? "" : s.w) +
             '"><span>×</span>' +
-            '<input type="text" inputmode="numeric" placeholder="reps" data-f="r" value="' +
+            '<input type="number" min="1" step="1" inputmode="numeric" aria-label="Set ' + i + ' reps" placeholder="reps" data-f="r" value="' +
             esc(s.r == null ? "" : s.r) +
             '">' +
             '<button class="x" data-act="rm-set" aria-label="Remove set">' +
@@ -1751,7 +1882,10 @@
         }
 
         function cardHtml(e) {
-          const superset = e.superset_with && exById(e.superset_with);
+          // Store the pairing on the newly added exercise, but show it on both
+          // cards so the relationship is visible whichever exercise is viewed.
+          const superset = (e.superset_with && exById(e.superset_with)) ||
+            S.exercises.find((x) => x.superset_with === e.id);
           const cur = logFor(e.id, S.week);
           const prev = lastLog(e.id, S.week);
           const base = cur || prev;
@@ -1774,36 +1908,34 @@
             '">' +
             '<div class="row"><h3>' +
             esc(e.name) +
-            '</h3><button class="target" data-act="edit-target">' +
+            '</h3><button class="target" data-act="edit-target" aria-label="Edit target for ' + esc(e.name) + '">' +
             esc(e.target || "Set target") +
             "</button></div>" +
             (superset ? '<div class="muted" style="margin-top:-5px;margin-bottom:8px">Superset with ' + esc(superset.name) + '</div>' : '') +
             '<div class="row" style="margin-top:2px"><span class="muted">' +
             esc(last) +
-            '</span><span class="logged">' +
+            '</span><span class="logged" aria-live="polite">' +
             (cur ? icon("check", 15) + " Logged" : "") +
             "</span></div>" +
             '<div class="sets">' +
             sets.map((s, i) => setRow(i + 1, s, e.kind)).join("") +
             "</div>" +
-            '<input class="note" type="text" placeholder="Note (optional)" value="' +
+            '<details class="note-details"' + (cur && cur.note ? " open" : "") + '><summary>' +
+            (cur && cur.note ? "Edit note" : "Add note (optional)") +
+            '</summary><input class="note" type="text" placeholder="Add a note for this workout" value="' +
             esc(cur && cur.note ? cur.note : "") +
-            '">' +
-            '<div class="actions">' +
+            '"></details>' +
+            '<div class="workout-actions' + (e.kind === "timed" ? " timed" : "") + '">' +
             (e.kind === "timed"
               ? ""
               : '<button class="btn" data-act="add-set">' +
                 icon("plus", 18) +
                 " Add set</button>") +
-            '<label class="btn">' +
-            icon("camera", 20) +
-            ' Photo / video<input type="file" accept="image/*,video/*" multiple hidden data-act="upload"></label>' +
-            "</div>" +
-            '<button class="btn primary block" data-act="save">Save</button>' +
-            '<div class="thumbs" data-thumbs>' +
-            thumbsHtml(e.id) +
-            "</div>" +
-            '<button class="ghost" data-act="del-ex">Remove exercise</button>' +
+            '<button class="btn primary" data-act="save">Save workout</button></div>' +
+            (S.media.some((media) => media.exercise_id === e.id)
+              ? '<div class="thumbs" data-thumbs>' + thumbsHtml(e.id) + "</div>"
+              : "") +
+            '<button class="ghost exercise-remove" data-act="del-ex">Remove exercise</button>' +
             "</div>"
           );
         }
@@ -1922,8 +2054,9 @@
                 (p.day === S.day ? " on" : "") +
                 '" data-act="day" data-v="' +
                 p.day +
-                '">Day ' +
+                '" aria-pressed="' + (p.day === S.day) + '">Day ' +
                 p.day +
+                ' · ' + esc(p.name) +
                 "</button>",
             ).join("") +
             "</div>" +
@@ -1937,7 +2070,7 @@
             " of " +
             list.length +
             " logged</span></div>" +
-            '<div class="bar"><i style="width:' +
+            '<div class="bar" role="progressbar" aria-label="Workout completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="' + done + ' of ' + list.length + ' exercises logged"><i style="width:' +
             pct +
             '%"></i></div>' +
             (list.length
@@ -1984,7 +2117,7 @@
               '<div class="empty">' +
               (words.length
                 ? "No workout matches â€œ" + esc(S.q) + "â€."
-                : "No photos or videos yet. Add some on the Today tab and they will show up here.") +
+                : "No photos or videos are available yet.") +
               "</div>";
             return;
           }
@@ -2018,12 +2151,118 @@
             .join("");
         }
 
-        function viewProgress() {
+        function relativeAge(date) {
+          const today = new Date(todayStr() + "T12:00:00");
+          const then = new Date(date + "T12:00:00");
+          const days = Math.round((today - then) / 86400000);
+          const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+          if (Math.abs(days) < 45) return rtf.format(-days, "day");
+          let months =
+            (today.getFullYear() - then.getFullYear()) * 12 +
+            today.getMonth() -
+            then.getMonth();
+          if (today.getDate() < then.getDate()) months -= 1;
+          if (Math.abs(months) < 12) return rtf.format(-months, "month");
+          return rtf.format(-Math.round(months / 12), "year");
+        }
+
+        async function viewVisualProgress() {
+          const byPath = new Map();
+          S.checkins.filter((x) => x.photo_path).forEach((x) =>
+            byPath.set(x.photo_path, {
+              path: x.photo_path,
+              date: x.checked_on,
+              label: "Daily check-in",
+            }),
+          );
+          S.media.filter((x) => x.kind === "photo").forEach((x) => {
+            const date = x.created_at ? x.created_at.slice(0, 10) : todayStr();
+            byPath.set(x.path, {
+              path: x.path,
+              date: date,
+              label: (exById(x.exercise_id)?.name || "Workout") + " photo",
+            });
+          });
+          const photos = Array.from(byPath.values()).sort((a, b) => b.date.localeCompare(a.date));
+          await ensureUrls(photos.map((x) => x.path), true);
+          const weights = S.checkins
+            .filter((x) => x.body_weight != null && Number.isFinite(Number(x.body_weight)))
+            .map((x) => ({ date: x.checked_on, value: Number(x.body_weight) }));
+          const items = photos.map((photo) => {
+            const nearest = weights
+              .map((weight) => ({
+                weight,
+                days: Math.round(
+                  (new Date(photo.date + "T12:00:00") -
+                    new Date(weight.date + "T12:00:00")) /
+                    86400000,
+                ),
+              }))
+              .sort((a, b) => Math.abs(a.days) - Math.abs(b.days))[0];
+            let weightLabel = "No weight logged";
+            if (nearest) {
+              const amount = nearest.weight.value.toLocaleString(undefined, {
+                maximumFractionDigits: 1,
+              });
+              weightLabel =
+                nearest.days === 0
+                  ? "Weight that day · " + amount + " kg"
+                  : "Nearest weight · " +
+                    amount +
+                    " kg · " +
+                    Math.abs(nearest.days) +
+                    (Math.abs(nearest.days) === 1 ? " day " : " days ") +
+                    (nearest.days > 0 ? "before" : "after");
+            }
+            const date = new Date(photo.date + "T12:00:00").toLocaleDateString(
+              undefined,
+              { year: "numeric", month: "long", day: "numeric" },
+            );
+            const url = S.urls[photo.path];
+            return (
+              '<article class="visual-entry"><div class="visual-rail"><i></i></div><div class="visual-card"><div class="visual-date-row"><strong>' +
+              esc(date) +
+              '</strong><span class="visual-age">' +
+              esc(relativeAge(photo.date)) +
+              '</span></div><div class="visual-context"><span>' +
+              esc(photo.label) +
+              '</span><span>' +
+              esc(weightLabel) +
+              "</span></div>" +
+              (url
+                ? '<button class="visual-photo-button" data-act="visual-photo" data-path="' +
+                  esc(photo.path) +
+                  '" aria-label="View photo from ' +
+                  esc(date) +
+                  '"><img src="' +
+                  esc(url) +
+                  '" alt="' +
+                  esc(photo.label + " from " + date) +
+                  '"></button>'
+                : '<div class="visual-photo-missing">Photo could not load. Return to Check-in or Search and try again.</div>') +
+              "</div></article>"
+            );
+          }).join("");
+          return (
+            '<div class="visual-header"><button class="btn" data-act="progress-back">‹ Back to progress</button><div><h2>Visual progress</h2><p class="muted">' +
+            photos.length +
+            (photos.length === 1 ? " photo" : " photos") +
+            " · Photos with dates and nearby weigh-ins</p></div></div>" +
+            (items
+              ? '<div class="visual-timeline">' + items + "</div>"
+              : '<div class="empty">No photos yet. Add a progress photo from Check-in to start your timeline.</div>')
+          );
+        }
+
+        async function viewProgress() {
+          if (S.visualProgress) return viewVisualProgress();
+          const visualButton =
+            '<button class="btn primary block visual-launch" data-act="visual-progress">View visual progress</button>';
           const withLogs = S.exercises.filter((e) =>
             S.logs.some((l) => l.exercise_id === e.id),
           );
           if (!withLogs.length)
-            return '<div class="empty">Log a workout on the Today tab and your progress shows up here.</div>';
+            return visualButton + '<div class="empty">Log a workout on the Today tab and your progress shows up here.</div>';
           if (!S.progEx || !withLogs.some((e) => e.id === S.progEx))
             S.progEx = withLogs[0].id;
           const e = exById(S.progEx);
@@ -2067,23 +2306,36 @@
                 "</optgroup>",
             )
             .join("");
-          const prBadges = withLogs.map((exercise) => {
+          const preferredPrs = [
+            (x) => x.name.trim().toLowerCase().includes("bench press"),
+            (x) => x.name.trim().toLowerCase() === "squat",
+            (x) => x.name.trim().toLowerCase().includes("lat pulldown"),
+          ];
+          const recordFor = (exercise) => {
             const history = S.logs
               .filter((log) => log.exercise_id === exercise.id)
               .map((log) => ({ log, value: metric(log, exercise.kind) }))
               .filter((item) => item.value)
               .sort((a, b) => b.value.v - a.value.v);
-            if (!history.length) return "";
+            if (!history.length) return null;
             const record = history[0];
             const when = record.log.logged_on || ("Week " + record.log.week);
             return '<article class="pr-badge" aria-label="Personal record for ' + esc(exercise.name) + '"><div class="pr-medal" aria-hidden="true">★</div><div class="pr-copy"><div class="pr-name">' + esc(exercise.name) + '</div><span class="pr-value">PR · ' + esc(record.value.v) + ' ' + esc(record.value.unit) + '</span><div class="pr-date">' + esc(when) + '</div></div></article>';
-          }).join("");
-          const prContent = prBadges || '<div class="muted">Log sets for an exercise to earn its PR medal.</div>';
+          };
+          const featured = preferredPrs.map((matches) => withLogs.find(matches)).filter(Boolean);
+          const featuredIds = new Set(featured.map((x) => x.id));
+          const otherExercises = withLogs.filter((x) => !featuredIds.has(x.id));
+          const featuredHtml = featured.map(recordFor).filter(Boolean).join("");
+          const otherHtml = otherExercises.map(recordFor).filter(Boolean).join("");
+          const prCount = (featuredHtml + otherHtml).match(/class="pr-badge"/g)?.length || 0;
+          const noPrs = '<div class="muted">Log Bench press, Squat, or Lat pulldown to see its PR here.</div>';
           return (
-            '<div class="card"><h3>Personal records</h3><p class="muted">Your best logged result for each exercise.</p><div class="pr-grid">' +
-            prContent +
-            '</div></div>' +
-            '<select id="prog-sel">' +
+            visualButton +
+            '<div class="card pr-panel"><div class="pr-heading"><h3>Personal records</h3><span class="pr-count">' + prCount + (prCount === 1 ? ' record' : ' records') + '</span></div><p class="muted pr-intro">Your bests for Bench press, Squat, and Lat pulldown.</p>' +
+            (featuredHtml ? '<div class="pr-grid">' + featuredHtml + '</div>' : noPrs) +
+            (otherHtml ? '<div class="pr-grid pr-more" id="pr-more" hidden>' + otherHtml + '</div><button class="pr-more-btn" type="button" data-act="toggle-pr-more" aria-expanded="false">See more</button>' : '') +
+            '</div>' +
+            '<label class="f" for="prog-sel">Exercise to chart</label><select id="prog-sel">' +
             opts +
             "</select>" +
             '<div class="card" style="margin-top:14px"><div class="row"><h3>Top ' +
@@ -2131,12 +2383,12 @@
           const rows = S.checkins.slice().sort((a,b) => b.checked_on.localeCompare(a.checked_on)).map((c) => '<tr><td>' + esc(c.checked_on) + '</td><td>' + (c.body_weight == null ? '–' : c.body_weight) + '</td><td>' + (c.steps == null ? '–' : Number(c.steps).toLocaleString()) + '</td><td>' + esc(c.feeling || '–') + '</td></tr>').join('');
           await ensureUrls(S.checkins.filter((c) => c.photo_path).map((c) => c.photo_path), true);
           const photo = cur.photo_path && S.urls[cur.photo_path] ? '<div class="pp"><img src="' + esc(S.urls[cur.photo_path]) + '" alt="Daily check-in photo"></div>' : '';
-          return '<div class="card"><h3>Daily check-in</h3><div class="muted">Log today’s weight, yesterday’s steps, how you feel, and an optional photo.</div>' +
-            '<label class="f">Date</label><input id="ci-date" type="date" value="' + esc(date) + '">' +
-            '<label class="f">Daily weight (kg)</label><input id="ci-w" type="number" step="0.1" inputmode="decimal" value="' + esc(cur.body_weight == null ? '' : cur.body_weight) + '">' +
-            '<label class="f">Yesterday’s steps</label><input id="ci-steps" type="number" min="0" step="1" inputmode="numeric" value="' + esc(cur.steps == null ? '' : cur.steps) + '">' +
-            '<label class="f">Feeling</label><select id="ci-feeling"><option value="">Choose how you feel</option>' + ['Great','Good','Okay','Tired','Low'].map((x) => '<option' + (cur.feeling === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
-            '<label class="f">Notes (optional)</label><textarea id="ci-n">' + esc(cur.notes || '') + '</textarea>' +
+          return '<div class="card"><h3>Daily check-in</h3><div class="muted">Log your weight, yesterday’s steps, and how you feel. A photo is optional.</div>' +
+            '<label class="f" for="ci-date">Date</label><input id="ci-date" type="date" value="' + esc(date) + '">' +
+            '<label class="f" for="ci-w">Daily weight (kg)</label><input id="ci-w" type="number" min="0" step="0.1" inputmode="decimal" value="' + esc(cur.body_weight == null ? '' : cur.body_weight) + '">' +
+            '<label class="f" for="ci-steps">Yesterday’s steps</label><input id="ci-steps" type="number" min="0" step="1" inputmode="numeric" value="' + esc(cur.steps == null ? '' : cur.steps) + '">' +
+            '<label class="f" for="ci-feeling">Feeling</label><select id="ci-feeling"><option value="">Choose how you feel</option>' + ['Great','Good','Okay','Tired','Low'].map((x) => '<option' + (cur.feeling === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+            '<label class="f" for="ci-n">Notes (optional)</label><textarea id="ci-n">' + esc(cur.notes || '') + '</textarea>' +
             '<button class="btn primary block" style="margin-top:16px" data-act="save-ci">Save daily check-in</button>' +
             '<div class="actions"><label class="btn">' + icon('camera',20) + (photo ? ' Replace photo' : ' Add photo') + '<input type="file" accept="image/*" hidden data-act="upload-progress"></label>' + (photo ? '<button class="btn" data-act="remove-progress">Remove photo</button>' : '') + '</div>' + photo + '</div>' +
             (pts.length ? '<div class="card"><h3>Daily weight</h3>' + lineChart(pts,'kg') + '</div>' : '') +
@@ -2189,7 +2441,7 @@
                   (S.tab === t[0] ? "on" : "") +
                   '" data-act="tab" data-v="' +
                   t[0] +
-                  '"><span class="pillic">' +
+                  '" aria-current="' + (S.tab === t[0] ? "page" : "false") + '"><span class="pillic">' +
                   icon(t[0], 23) +
                   "</span>" +
                   t[1] +
@@ -2206,21 +2458,24 @@
             m = $("#main");
           if (!m) return;
           let html;
+          m.setAttribute("aria-busy", "true");
+          m.innerHTML = loadingState("Loading…");
           try {
             if (S.tab === "today") html = await viewToday();
             else if (S.tab === "search") html = viewSearch();
             else if (S.tab === "muscles") html = '<div id="muscle-explorer"></div>';
-            else if (S.tab === "progress") html = viewProgress();
+            else if (S.tab === "progress") html = await viewProgress();
             else html = await viewCheckin();
           } catch (e) {
             console.error(e);
             html =
-              '<div class="empty">Something went wrong: ' +
+              '<section class="card"><h2>We couldn’t load this screen</h2><p class="muted">Your saved information is still safe. Check your connection, then try again.</p><details><summary>Error details</summary><code>' +
               esc(errMsg(e)) +
-              "</div>";
+              '</code></details><button class="btn primary block" data-act="retry-view">Try again</button></section>';
           }
           if (t !== tok) return;
           m.innerHTML = html;
+          m.setAttribute("aria-busy", "false");
           if (S.tab === "search") renderResults();
           if (S.tab === "muscles") {
             const explorerRoot = $("#muscle-explorer");
@@ -2331,7 +2586,7 @@
                 (AX.sel === i ? " sel" : "") +
                 '" data-act="ax-pick" data-i="' +
                 i +
-                '"><span>' +
+                '" aria-pressed="' + (AX.sel === i) + '"><span>' +
                 esc(x.name) +
                 '</span><span class="pill">' +
                 esc(x.group) +
@@ -2348,14 +2603,17 @@
               esc(raw) +
               '"><span>' +
               icon("plus", 18) +
-              " Use â€œ" +
+              " Use “" +
               esc(raw) +
-              "â€ as my own</span></button>";
+              "” as my own</span></button>";
           }
           html += rows.slice(0, 80).join("");
           if (!rows.length && !raw)
             html +=
               '<div class="empty" style="padding:16px">Everything in this group is already on this day.</div>';
+          else if (!rows.length && raw && !html)
+            html +=
+              '<div class="empty" style="padding:14px">No matching exercises here. Try another search or category.</div>';
           list.innerHTML = html;
         }
 
@@ -2386,6 +2644,7 @@
         const A = {
           tab(el) {
             S.tab = el.dataset.v;
+            S.visualProgress = false;
             renderShell();
             window.scrollTo(0, 0);
           },
@@ -2393,6 +2652,58 @@
             S.day = parseInt(el.dataset.v, 10);
             ls.set("day", S.day);
             renderTab();
+          },
+          async "retry-view"() {
+            const main = $("#main");
+            if (main) main.setAttribute("aria-busy", "true");
+            try {
+              await loadAll();
+              await renderTab();
+            } catch (e) {
+              console.error(e);
+              toast("Still couldn’t load. Check your connection and try again.");
+            } finally {
+              if (main) main.setAttribute("aria-busy", "false");
+            }
+          },
+          "toggle-pr-more"(el) {
+            const content = document.getElementById("pr-more");
+            if (!content) return;
+            const open = el.getAttribute("aria-expanded") !== "true";
+            el.setAttribute("aria-expanded", String(open));
+            content.hidden = !open;
+            el.textContent = open ? "See less" : "See more";
+          },
+          async "visual-progress"() {
+            S.visualProgress = true;
+            await renderTab();
+            window.scrollTo(0, 0);
+          },
+          async "progress-back"() {
+            S.visualProgress = false;
+            await renderTab();
+            window.scrollTo(0, 0);
+          },
+          "visual-photo"(el) {
+            const path = el.dataset.path;
+            const url = S.urls[path];
+            if (!url) return;
+            const box = document.createElement("div");
+            box.className = "lightbox";
+            box.innerHTML =
+              '<img src="' + esc(url) + '" alt="Progress photo">' +
+              '<button class="close" data-act="close-lb" aria-label="Close">' +
+              icon("close", 22) +
+              "</button>" +
+              '<button class="btn primary dl" data-act="visual-download" data-path="' +
+              esc(path) +
+              '">' +
+              icon("download", 20) +
+              " Save to phone</button>";
+            document.body.appendChild(box);
+          },
+          async "visual-download"(el) {
+            await saveToPhone({ path: el.dataset.path, kind: "photo" });
           },
           "add-set"(el) {
             const card = el.closest("[data-ex]"),
@@ -2412,6 +2723,14 @@
             const card = el.closest("[data-ex]"),
               e = exById(card.dataset.ex);
             const rows = Array.from(card.querySelectorAll(".setrow"));
+            const invalidInput = rows
+              .flatMap((row) => Array.from(row.querySelectorAll('input[type="number"]')))
+              .find((input) => !input.checkValidity());
+            if (invalidInput) {
+              invalidInput.focus();
+              toast(invalidInput.dataset.f === "r" ? "Reps must be a whole number of at least 1." : "Enter a number of 0 or more.");
+              return;
+            }
             let sets;
             if (e.kind === "timed") {
               const m = num(rows[0].querySelector("[data-f=m]").value);
@@ -2429,6 +2748,7 @@
             }
             const note = card.querySelector(".note").value.trim() || null;
             el.disabled = true;
+            el.setAttribute("aria-busy", "true");
             el.textContent = "Savingâ€¦";
             try {
               const row = await api.saveLog({
@@ -2447,8 +2767,15 @@
               const day = S.exercises.filter((x) => x.day === e.day),
                 n = day.filter((x) => logFor(x.id, S.week)).length;
               const bar = $(".bar i");
-              if (bar)
+              if (bar) {
                 bar.style.width = Math.round((n / day.length) * 100) + "%";
+                const progress = bar.parentElement;
+                progress.setAttribute("aria-valuenow", Math.round((n / day.length) * 100));
+                progress.setAttribute("aria-valuetext", n + " of " + day.length + " exercises logged");
+                const summary = progress.previousElementSibling;
+                if (summary && summary.children[1])
+                  summary.children[1].textContent = n + " of " + day.length + " logged";
+              }
               el.textContent = "Saved âœ“";
             } catch (err) {
               console.error(err);
@@ -2457,11 +2784,12 @@
                   errMsg(err) +
                   ". Your numbers are still here, try again.",
               );
-              el.textContent = "Save";
+              el.textContent = "Save workout";
             }
             el.disabled = false;
+            el.removeAttribute("aria-busy");
             setTimeout(() => {
-              if (el.textContent === "Saved âœ“") el.textContent = "Save";
+              if (el.textContent === "Saved âœ“") el.textContent = "Save workout";
             }, 1800);
           },
           async "edit-target"(el) {
@@ -2561,16 +2889,25 @@
             toast("Deleted");
           },
           async "save-ci"(el) {
+            const invalidInput = ["ci-w", "ci-steps"]
+              .map((id) => $("#" + id))
+              .find((input) => input && !input.checkValidity());
+            if (invalidInput) {
+              invalidInput.focus();
+              toast(invalidInput.id === "ci-steps" ? "Steps must be a whole number of 0 or more." : "Weight must be 0 or more, in 0.1 kg steps.");
+              return;
+            }
             const date = $("#ci-date").value || todayStr();
             const row = { checked_on: date, body_weight: num($("#ci-w").value), steps: num($("#ci-steps").value), feeling: $("#ci-feeling").value || null, notes: $("#ci-n").value.trim() || null };
             el.disabled = true;
+            el.textContent = "Saving…";
             try {
               const saved = await api.saveCheckin(row);
               const i = S.checkins.findIndex((c) => c.checked_on === saved.checked_on);
               if (i >= 0) S.checkins[i] = saved; else S.checkins.push(saved);
               S.ciDate = date;
               toast("Daily check-in saved"); renderTab();
-            } catch (err) { console.error(err); toast("Could not save: " + errMsg(err)); }
+            } catch (err) { console.error(err); toast("Couldn’t save your check-in. Your entries are still here; check your connection and try again. " + errMsg(err)); el.textContent = "Save daily check-in"; }
             el.disabled = false;
           },
           menu() {
@@ -2580,6 +2917,7 @@
               '<div class="box"><div class="muted" style="text-align:center">Week 1 started on ' +
               esc(S.settings.start_date) +
               "</div>" +
+              '<a class="btn block" href="SETUP.md" target="_blank" rel="noopener">Help &amp; setup</a>' +
               '<button class="btn block" data-act="toggle-theme">' +
               icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon", 20) +
               (document.documentElement.dataset.theme === "dark" ? "Switch to light mode" : "Switch to dark mode") +
@@ -2603,44 +2941,40 @@
             AX.sel = null;
             const groups = ["All"].concat(Object.keys(LIB));
             const box = document.createElement("div");
-            box.className = "sheet";
+            box.className = "sheet ax-sheet";
             box.innerHTML =
-              '<div class="box"><div class="row" style="align-items:center"><h3>Add to Day ' +
-              d.day +
-              " · " +
-              esc(d.name) +
-              '</h3><button class="x" data-act="close-sheet" aria-label="Close">' +
+              '<div class="box ax-sheet-box"><div class="row ax-head" style="align-items:center"><h3 class="ax-heading">Add exercise</h3><button class="x" data-act="close-sheet" aria-label="Close">' +
               icon("close", 20) +
               "</button></div>" +
+              '<div class="muted ax-subtitle">Day ' + d.day + ' · ' + esc(d.name) + '</div>' +
+              '<section><label class="ax-search-label" for="ax-search">Find an exercise</label>' +
               '<div class="searchbox">' +
               icon("search", 22) +
-              '<input id="ax-search" type="search" placeholder="Search ' +
-              LIBRARY.length +
-              ' exercisesâ€¦" autocomplete="off"></div>' +
+              '<input id="ax-search" type="search" placeholder="Search ' + LIBRARY.length + ' exercises" autocomplete="off"></div>' +
               '<div class="chips" id="ax-groups" style="margin:0;padding-bottom:0">' +
               groups
                 .map(
                   (g) =>
                     '<button class="chip' +
-                    (g === "All" ? " on" : "") +
+                    (g === AX.group ? " on" : "") +
                     '" data-act="ax-group" data-v="' +
                     esc(g) +
-                    '">' +
+                    '" aria-pressed="' + (g === AX.group) + '">' +
                     esc(g) +
                     "</button>",
                 )
                 .join("") +
               "</div>" +
-              '<div class="axlist" id="ax-list"></div>' +
-              '<div class="muted">Tap an exercise above, or type your own:</div>' +
-              '<div><label class="f" style="margin-top:0">Exercise name</label><input id="ax-name" type="text" placeholder="Name" autocomplete="off"></div>' +
-              '<div><label class="f" style="margin-top:0">Target (optional)</label><input id="ax-target" type="text" placeholder="e.g. 3x12" autocomplete="off"></div>' +
-              '<div><label class="f" style="margin-top:0">How you log it</label><select id="ax-kind"><option value="lift">Sets: weight and reps</option><option value="timed">Timed: minutes</option></select></div>' +
-              '<div><label class="f" style="margin-top:0">Pair as superset with (optional)</label><select id="ax-superset"><option value="">No superset</option>' +
+              '<div class="axlist" id="ax-list"></div></section>' +
+              '<div class="ax-fields">' +
+              '<div class="ax-field full"><label class="f" for="ax-name">Exercise name</label><input id="ax-name" type="text" placeholder="Choose above or type a name" autocomplete="off"></div>' +
+              '<div class="ax-field"><label class="f" for="ax-target">Target <span class="muted">(optional)</span></label><input id="ax-target" type="text" placeholder="3x12" autocomplete="off"></div>' +
+              '<div class="ax-field"><label class="f" for="ax-kind">Log as</label><select id="ax-kind"><option value="lift">Weight and reps</option><option value="timed">Minutes</option></select></div>' +
+              '<div class="ax-field full"><label class="f" for="ax-superset">Superset partner <span class="muted">(optional)</span></label><select id="ax-superset"><option value="">No superset</option>' +
               S.exercises.filter((e) => e.day === d.day).map((e) => '<option value="' + esc(e.id) + '">' + esc(e.name) + '</option>').join("") +
-              '</select></div>' +
-              '<button class="btn primary block" data-act="ax-save">Add exercise</button>' +
-              '<button class="btn block" data-act="close-sheet">Cancel</button></div>';
+              '</select></div></div>' +
+              '<div class="ax-sheet-actions"><button class="btn primary" data-act="ax-save">Add exercise</button>' +
+              '<button class="btn" data-act="close-sheet">Cancel</button></div></div>';
             document.body.appendChild(box);
             renderAxList();
           },
@@ -2670,6 +3004,7 @@
             AX.sel = null;
             $("#ax-name").value = q.charAt(0).toUpperCase() + q.slice(1);
             $("#ax-target").value = "";
+            $("#ax-kind").value = "lift";
             document
               .querySelectorAll("#ax-list .axrow")
               .forEach((r) => r.classList.remove("sel"));
@@ -2685,11 +3020,17 @@
               return;
             }
             const d = PLAN.find((p) => p.day === S.day) || PLAN[0];
+            if (S.exercises.some((e) => e.day === d.day && e.name.trim().toLowerCase() === name.toLowerCase())) {
+              toast(name + " is already on this day.");
+              $("#ax-name").focus();
+              return;
+            }
             const pos =
               S.exercises
                 .filter((e) => e.day === d.day)
                 .reduce((m, e) => Math.max(m, e.position), -1) + 1;
             el.disabled = true;
+            el.textContent = "Adding…";
             try {
               const row = await api.addExercise({
                 day: d.day,
@@ -2709,8 +3050,10 @@
               toast("Added " + name);
             } catch (err) {
               console.error(err);
-              toast("Could not add: " + errMsg(err));
+              const detail = errMsg(err);
+              toast(/superset_with/i.test(detail) ? "Exercise pairing needs a database update. Run migrations/202612170001_exercise_supersets.sql in Supabase, then try again." : "Couldn’t add the exercise. Check your connection and try again. " + detail);
               el.disabled = false;
+              el.textContent = "Add exercise";
             }
           },
           async "del-ex"(el) {
@@ -2805,6 +3148,7 @@
             S.exercises = [];
             S.checkins = [];
             S.urls = {};
+            S.visualProgress = false;
             renderLogin();
           },
           async signin() {
@@ -2867,6 +3211,17 @@
           }
         });
 
+        document.addEventListener("keydown", (ev) => {
+          if (ev.key === "Escape" && document.getElementById("quote-splash")) {
+            dismissOpeningQuote();
+            return;
+          }
+          if (ev.key !== "Escape") return;
+          const overlays = document.querySelectorAll(".sheet, .lightbox");
+          const topOverlay = overlays[overlays.length - 1];
+          if (topOverlay) topOverlay.remove();
+        });
+
         document.addEventListener("change", async (ev) => {
           const el = ev.target;
           try {
@@ -2898,13 +3253,19 @@
               S.q = ev.target.value;
               renderResults();
             } else if (id === "ax-search") renderAxList();
+            else if (id === "ax-name" && AX.sel != null) {
+              const selected = LIBRARY[AX.sel];
+              if (!selected || selected.name.toLowerCase() !== ev.target.value.trim().toLowerCase()) {
+                AX.sel = null;
+                document.querySelectorAll("#ax-list .axrow").forEach((row) => row.classList.remove("sel"));
+              }
+            }
           }, 200),
         );
 
         /* ---------- boot ---------- */
         async function start() {
-          $("#app").innerHTML =
-            '<div class="empty">Loading your workoutsâ€¦</div>';
+          $("#app").innerHTML = loadingState("Loading your workouts…");
           try {
             await loadAll();
             renderShell();
@@ -2948,6 +3309,45 @@
           else renderLogin();
         }
 
+        let openingQuoteTimer;
+        function dismissOpeningQuote() {
+          clearTimeout(openingQuoteTimer);
+          const splash = document.getElementById("quote-splash");
+          if (splash) splash.remove();
+          const app = document.getElementById("app");
+          if (app) app.inert = false;
+        }
+
+        function showOpeningQuote() {
+          const quotes = window.MOTIVATIONAL_QUOTES;
+          if (!Array.isArray(quotes) || !quotes.length) return;
+          const saved = parseInt(ls.get("openingQuoteIndex"), 10);
+          const index = Number.isFinite(saved) && saved >= 0 ? saved % quotes.length : 0;
+          const [quote, author] = quotes[index];
+          activeMotivationalQuote = { text: quote, author: author };
+          document.documentElement.style.setProperty(
+            "--gym-log-quote",
+            JSON.stringify("“" + quote + "” — " + author),
+          );
+          ls.set("openingQuoteIndex", (index + 1) % quotes.length);
+          const app = document.getElementById("app");
+          if (app) app.inert = true;
+          const splash = document.createElement("section");
+          splash.id = "quote-splash";
+          splash.className = "quote-splash";
+          splash.setAttribute("role", "dialog");
+          splash.setAttribute("aria-modal", "true");
+          splash.setAttribute("aria-labelledby", "quote-brand");
+          splash.innerHTML =
+            '<div class="quote-panel"><div id="quote-brand" class="quote-brand">Gym Log · Today’s motivation</div><blockquote class="quote-text" aria-live="polite"></blockquote><div class="quote-author"></div><div class="quote-meter" aria-hidden="true"><i></i></div><button class="quote-skip" type="button">Continue to app</button></div>';
+          splash.querySelector(".quote-text").textContent = "“" + quote + "”";
+          splash.querySelector(".quote-author").textContent = "— " + author;
+          splash.querySelector(".quote-skip").addEventListener("click", dismissOpeningQuote);
+          document.body.appendChild(splash);
+          splash.querySelector(".quote-skip").focus();
+          openingQuoteTimer = setTimeout(dismissOpeningQuote, 2700);
+        }
+
         if (
           "serviceWorker" in navigator &&
           location.protocol.indexOf("http") === 0
@@ -2956,6 +3356,7 @@
             navigator.serviceWorker.register("sw.js").catch(() => {}),
           );
         }
+        showOpeningQuote();
         boot();
       })();
     </script>

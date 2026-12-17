@@ -7,6 +7,12 @@ Do the steps in order. About 20 to 30 minutes the first time.
 
 ## Part 1: Supabase (database and storage)
 
+### Existing installs: exercise pairing
+If Add exercise fails or superset selections do not save on a database created
+before exercise pairing was added, run `migrations/202612170001_exercise_supersets.sql`
+once in the Supabase SQL Editor. New installs already get this column from
+`supabase_setup.sql`.
+
 ### Muscle Explorer tables
 1. In **SQL Editor**, run `migrations/202612150001_muscle_explorer.sql`.
 2. Run `seed_muscle_explorer.sql` to add the public muscle and exercise catalog.
