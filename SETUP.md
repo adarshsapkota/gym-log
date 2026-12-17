@@ -35,14 +35,14 @@ The Coach page sends the user's question and recent workout/check-in stats to a 
    ```
 3. Deploy the function:
    ```sh
-   npx supabase functions deploy coach --use-api
+   npx supabase functions deploy coach --use-api --no-verify-jwt
    ```
 4. In the Supabase dashboard, open **Edge Functions → Secrets** and add at least one provider key:
    - `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/app/apikey)
    - `ANTHROPIC_API_KEY` from the [Anthropic Console](https://console.anthropic.com/)
-5. Open the app's **Coach** page, choose the provider whose key you added, and ask a question. The function defaults to `gemini-3.8-flash` and `claude-sonnet-5`; if needed, set `GEMINI_MODEL` or `ANTHROPIC_MODEL` in Edge Function secrets to a model enabled for your account.
+5. Open the app's **Coach** page, choose the provider whose key you added, and ask a question. The function defaults to the faster `gemini-3.5-flash-lite` and `claude-haiku-4-5-20251001` models; if needed, set `GEMINI_MODEL` or `ANTHROPIC_MODEL` in Edge Function secrets to a model enabled for your account.
 
-The Coach keeps conversation history only in the current browser session. Each request includes up to 50 recent workout logs and 60 check-ins. It does not send progress photos or email addresses to the AI provider. The function verifies a signed-in session and applies a best-effort per-instance limit of 10 requests per minute.
+The Coach keeps conversation history only in the current browser session. Each request includes up to 25 recent workout logs and 30 check-ins. It does not send progress photos or email addresses to the AI provider. The function verifies a signed-in session and applies a best-effort per-instance limit of 10 requests per minute.
 
 ### Manual Muscle Explorer checklist
 - Open **Muscles** and confirm muscles load from Supabase.

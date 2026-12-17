@@ -60,14 +60,14 @@ Deno.serve(async (req) => {
   if (!apiKey) return respond(503, { error: `${provider === "gemini" ? "Gemini" : "Claude"} is not configured yet. Add ${keyName} to your Supabase function secrets.` });
 
   const context = JSON.stringify({
-    workouts: Array.isArray(body.context?.workouts) ? body.context.workouts.slice(0, 50) : [],
-    checkins: Array.isArray(body.context?.checkins) ? body.context.checkins.slice(0, 60) : [],
-  }).slice(0, 14_000);
-  const history = (Array.isArray(body.history) ? body.history : []).slice(-6).map((turn) => ({
+    workouts: Array.isArray(body.context?.workouts) ? body.context.workouts.slice(0, 25) : [],
+    checkins: Array.isArray(body.context?.checkins) ? body.context.checkins.slice(0, 30) : [],
+  }).slice(0, 8_000);
+  const history = (Array.isArray(body.history) ? body.history : []).slice(-4).map((turn) => ({
     role: turn.role === "assistant" ? "assistant" : "user",
     content: typeof turn.content === "string" ? turn.content.slice(0, 1200) : "",
   })).filter((turn) => turn.content);
-  const coachGuide = "You are a supportive fitness progress coach. Use the user's logged data when relevant, say when the data is insufficient, give practical suggestions, do not invent results, and do not diagnose injuries or medical conditions. Keep answers clear and concise.";
+  const coachGuide = "You are a supportive fitness progress coach. Use the user's logged data when relevant, say when the data is insufficient, give practical suggestions, do not invent results, and do not diagnose injuries or medical conditions. Answer in 3 to 5 concise sentences.";
   const prompt = `${coachGuide}\n\nRecent workout and check-in data (JSON):\n${context}\n\nUser question:\n${message}`;
 
   calls.push(Date.now());
@@ -75,12 +75,14 @@ Deno.serve(async (req) => {
   try {
     let reply = "";
     if (provider === "gemini") {
-      const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
+      const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
       const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
           model,
+          store: false,
+          generation_config: { thinking_level: "minimal" },
           input: [...history.map((turn) => `${turn.role === "assistant" ? "Coach" : "User"}: ${turn.content}`), `User: ${prompt}`].join("\n\n"),
         }),
       });
@@ -91,13 +93,13 @@ Deno.serve(async (req) => {
       }
       reply = result.output_text || (result.output || []).flatMap((step: { content?: Array<{ type?: string; text?: string }> }) => step.content || []).filter((part: { type?: string }) => part.type === "text").map((part: { text?: string }) => part.text || "").join("\n");
     } else {
-      const model = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5";
+      const model = Deno.env.get("ANTHROPIC_MODEL") || "claude-haiku-4-5-20251001";
       const upstream = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
         body: JSON.stringify({
           model,
-          max_tokens: 800,
+          max_tokens: 500,
           system: coachGuide,
           messages: [...history.map((turn) => ({ role: turn.role === "assistant" ? "assistant" : "user", content: turn.content })), { role: "user", content: `${prompt}\n\nWorkout and check-in data (JSON):\n${context}` }],
         }),

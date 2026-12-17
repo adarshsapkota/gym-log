@@ -2419,8 +2419,8 @@
         function coachContext() {
           const exercises = Object.fromEntries(S.exercises.map((e) => [e.id, e.name]));
           return {
-            workouts: S.logs.slice().sort((a, b) => b.week - a.week).slice(0, 50).map((l) => ({ week: l.week, exercise: exercises[l.exercise_id] || "Exercise", sets: l.sets })),
-            checkins: S.checkins.slice().sort((a, b) => b.checked_on.localeCompare(a.checked_on)).slice(0, 60).map((c) => ({ date: c.checked_on, weightKg: c.body_weight == null ? null : Number(c.body_weight), steps: c.steps == null ? null : Number(c.steps), feeling: c.feeling || null })),
+            workouts: S.logs.slice().sort((a, b) => b.week - a.week).slice(0, 25).map((l) => ({ week: l.week, exercise: exercises[l.exercise_id] || "Exercise", sets: l.sets })),
+            checkins: S.checkins.slice().sort((a, b) => b.checked_on.localeCompare(a.checked_on)).slice(0, 30).map((c) => ({ date: c.checked_on, weightKg: c.body_weight == null ? null : Number(c.body_weight), steps: c.steps == null ? null : Number(c.steps), feeling: c.feeling || null })),
           };
         }
 
