@@ -79,6 +79,15 @@
       .visual-photo-button img { display:block; width:100%; max-height:620px; object-fit:contain; }
       .visual-photo-missing { padding:28px 14px; border-radius:12px; background:var(--bg); color:var(--mute); text-align:center; }
       :root[data-theme="dark"] .visual-card { border-color:#414157; }
+      .coach-chat { display:grid; gap:12px; margin:18px 0; }
+      .coach-message { max-width:92%; padding:12px 14px; border-radius:16px; background:var(--p-soft); color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere; }
+      .coach-message.user { justify-self:end; background:var(--p); }
+      .coach-message.assistant { justify-self:start; }
+      .coach-message.pending { color:var(--mute); }
+      .coach-compose { display:grid; gap:10px; }
+      .coach-compose textarea { min-height:100px; }
+      .coach-note { font-size:12px; }
+      :root[data-theme="dark"] .coach-message.user { background:#555a98; color:#fff; }
       @media (max-width:420px) {
         .visual-header { align-items:flex-start; flex-direction:column; gap:8px; }
         .visual-header .btn { min-height:42px; }
@@ -90,7 +99,7 @@
       .quote-text { margin:24px 0 16px; color:var(--text); font-size:clamp(21px,4.4vw,32px); font-weight:750; line-height:1.35; }
       .quote-author { color:var(--mute); font-size:15px; font-weight:650; }
       .quote-meter { height:4px; margin:28px 0 18px; overflow:hidden; border-radius:99px; background:var(--p-soft); }
-      .quote-meter i { display:block; width:100%; height:100%; transform:scaleX(0); transform-origin:left; background:linear-gradient(90deg,var(--p),var(--acc)); animation:quote-timer 2.7s linear both; }
+      .quote-meter i { display:block; width:100%; height:100%; transform:scaleX(0); transform-origin:left; background:linear-gradient(90deg,var(--p),var(--acc)); animation:quote-timer 3s linear both; }
       @keyframes quote-timer { to { transform:scaleX(1); } }
       .quote-skip { min-height:42px; padding:0 18px; border:0; border-radius:99px; background:var(--p-soft); color:var(--p-deep); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
       .loading-state { display:grid; justify-items:center; align-content:center; gap:10px; min-height:28vh; padding:28px 18px; color:var(--mute); text-align:center; }
@@ -336,6 +345,15 @@
         padding: 0 14px;
         min-height: 50px;
         font-size: 16px;
+      }
+      input[type="date"] {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        padding-inline: 10px;
+        -webkit-appearance: none;
+        appearance: none;
       }
       textarea {
         padding: 12px 14px;
@@ -1308,6 +1326,7 @@
           muscles: '<circle cx="12" cy="4" r="2"/><path d="M9 9h6l2 4-2 2 1 6M8 21l1-6-2-2 2-4M9 10l-4 4-2 1m12-5 4 4 2 1"/>',
           progress: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
           checkin: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+          coach: '<path d="M12 3a7 7 0 0 0-4 12.7V20l4-2 4 2v-4.3A7 7 0 0 0 12 3Z"/><path d="M9.5 10h.01M14.5 10h.01M9.5 13.5h5"/>',
           gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
           camera:
             '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
@@ -1474,6 +1493,9 @@
           progEx: null,
           visualProgress: false,
           ciDate: todayStr(),
+          coachProvider: ls.get("coachProvider") === "claude" ? "claude" : "gemini",
+          coachMessages: [],
+          coachBusy: false,
         };
         let api, sb;
 
@@ -2394,6 +2416,23 @@
             (pts.length ? '<div class="card"><h3>Daily weight</h3>' + lineChart(pts,'kg') + '</div>' : '') +
             (rows ? '<div class="card"><h3>Check-in history</h3><div style="overflow-x:auto"><table><tr><th>Date</th><th>kg</th><th>Steps</th><th>Feeling</th></tr>' + rows + '</table></div></div>' : '');
         }
+        function coachContext() {
+          const exercises = Object.fromEntries(S.exercises.map((e) => [e.id, e.name]));
+          return {
+            workouts: S.logs.slice().sort((a, b) => b.week - a.week).slice(0, 50).map((l) => ({ week: l.week, exercise: exercises[l.exercise_id] || "Exercise", sets: l.sets })),
+            checkins: S.checkins.slice().sort((a, b) => b.checked_on.localeCompare(a.checked_on)).slice(0, 60).map((c) => ({ date: c.checked_on, weightKg: c.body_weight == null ? null : Number(c.body_weight), steps: c.steps == null ? null : Number(c.steps), feeling: c.feeling || null })),
+          };
+        }
+
+        function viewCoach() {
+          const messages = S.coachMessages.map((m) => '<div class="coach-message ' + m.role + '">' + esc(m.text) + '</div>').join("");
+          return '<div class="card"><h2>AI Coach</h2><p class="muted">Ask about your training trends, consistency, or ideas for your next goal.</p>' +
+            '<label class="f" for="coach-provider">AI provider</label><select id="coach-provider"><option value="gemini"' + (S.coachProvider === "gemini" ? " selected" : "") + '>Google Gemini</option><option value="claude"' + (S.coachProvider === "claude" ? " selected" : "") + '>Anthropic Claude</option></select>' +
+            '<div class="coach-chat" aria-live="polite">' + (messages || '<div class="coach-message assistant">Your recent workout and check-in history will help tailor suggestions to your progress.</div>') + (S.coachBusy ? '<div class="coach-message assistant pending">Thinking…</div>' : "") + '</div>' +
+            '<div class="coach-compose"><label class="f" for="coach-prompt">Your question</label><textarea id="coach-prompt" maxlength="1200" placeholder="How is my strength progressing?"></textarea><button class="btn primary block" data-act="ask-coach"' + (S.coachBusy ? ' disabled' : '') + '>Ask coach</button></div>' +
+            '<p class="muted coach-note">Your question and recent workout and check-in stats are sent to the selected AI provider to generate a reply. Add that provider’s API key to Supabase to enable it.</p></div>';
+        }
+
         /* ---------- UI: shell ---------- */
         function renderLogin(msg) {
           $("#app").innerHTML =
@@ -2418,6 +2457,7 @@
             ["muscles", "Muscles"],
             ["progress", "Progress"],
             ["checkin", "Check-in"],
+            ["coach", "Coach"],
           ];
           $("#app").innerHTML =
             '<header><div><div class="title">Gym Log</div><div class="sub">Week ' +
@@ -2465,6 +2505,7 @@
             else if (S.tab === "search") html = viewSearch();
             else if (S.tab === "muscles") html = '<div id="muscle-explorer"></div>';
             else if (S.tab === "progress") html = await viewProgress();
+            else if (S.tab === "coach") html = viewCoach();
             else html = await viewCheckin();
           } catch (e) {
             console.error(e);
@@ -2647,6 +2688,42 @@
             S.visualProgress = false;
             renderShell();
             window.scrollTo(0, 0);
+            showOpeningQuote("Gym Log · Keep going");
+          },
+          async "ask-coach"() {
+            const prompt = $("#coach-prompt").value.trim();
+            if (!prompt || S.coachBusy) return;
+            S.coachMessages.push({ role: "user", text: prompt });
+            S.coachMessages = S.coachMessages.slice(-12);
+            S.coachBusy = true;
+            await renderTab();
+            try {
+              const sessionResult = await sb.auth.getSession();
+              const session = sessionResult.data.session;
+              if (!session) throw new Error("Please sign in again to use the Coach.");
+              const response = await fetch(CFG.SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/coach", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  apikey: CFG.SUPABASE_ANON_KEY,
+                  Authorization: "Bearer " + session.access_token,
+                },
+                body: JSON.stringify({
+                  provider: S.coachProvider,
+                  message: prompt,
+                  history: S.coachMessages.slice(-7, -1).map((m) => ({ role: m.role, content: m.text })),
+                  context: coachContext(),
+                }),
+              });
+              const result = await response.json().catch(() => ({}));
+              if (!response.ok) throw new Error(result.error || "The Coach could not respond. Try again.");
+              S.coachMessages.push({ role: "assistant", text: result.reply });
+            } catch (e) {
+              toast(errMsg(e));
+            } finally {
+              S.coachBusy = false;
+              await renderTab();
+            }
           },
           day(el) {
             S.day = parseInt(el.dataset.v, 10);
@@ -3238,6 +3315,9 @@
             } else if (el.id === "ci-date") {
               S.ciDate = el.value;
               renderTab();
+            } else if (el.id === "coach-provider") {
+              S.coachProvider = el.value;
+              ls.set("coachProvider", el.value);
             }
           } catch (e) {
             console.error(e);
@@ -3318,7 +3398,7 @@
           if (app) app.inert = false;
         }
 
-        function showOpeningQuote() {
+        function showOpeningQuote(heading) {
           const quotes = window.MOTIVATIONAL_QUOTES;
           if (!Array.isArray(quotes) || !quotes.length) return;
           const saved = parseInt(ls.get("openingQuoteIndex"), 10);
@@ -3339,13 +3419,13 @@
           splash.setAttribute("aria-modal", "true");
           splash.setAttribute("aria-labelledby", "quote-brand");
           splash.innerHTML =
-            '<div class="quote-panel"><div id="quote-brand" class="quote-brand">Gym Log · Today’s motivation</div><blockquote class="quote-text" aria-live="polite"></blockquote><div class="quote-author"></div><div class="quote-meter" aria-hidden="true"><i></i></div><button class="quote-skip" type="button">Continue to app</button></div>';
+            '<div class="quote-panel"><div id="quote-brand" class="quote-brand">' + esc(heading || "Gym Log · Today’s motivation") + '</div><blockquote class="quote-text" aria-live="polite"></blockquote><div class="quote-author"></div><div class="quote-meter" aria-hidden="true"><i></i></div><button class="quote-skip" type="button">Continue to app</button></div>';
           splash.querySelector(".quote-text").textContent = "“" + quote + "”";
           splash.querySelector(".quote-author").textContent = "— " + author;
           splash.querySelector(".quote-skip").addEventListener("click", dismissOpeningQuote);
           document.body.appendChild(splash);
           splash.querySelector(".quote-skip").focus();
-          openingQuoteTimer = setTimeout(dismissOpeningQuote, 2700);
+          openingQuoteTimer = setTimeout(dismissOpeningQuote, 4000);
         }
 
         if (

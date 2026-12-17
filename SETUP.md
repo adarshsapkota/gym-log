@@ -24,6 +24,26 @@ The Explorer is available from the **Muscles** item in the app's bottom navigati
 
 The Explorer uses `assets/anatomy-front.png` and `assets/anatomy-back.png`, transparent-background versions of the images supplied for this project. The `regions` JSONB field in `muscles` stores the explanations for muscle heads and regions, so those descriptions load from Supabase with the muscle catalog.
 
+### Optional AI Coach (Gemini or Claude)
+The Coach page sends the user's question and recent workout/check-in stats to a Supabase Edge Function. Provider keys stay in Supabase and are never included in the GitHub Pages app. The app supports either provider or both.
+
+1. Install the [Supabase CLI](https://supabase.com/docs/guides/cli), then open a terminal in this repository.
+2. Sign in and link the CLI to your Supabase project (find the project reference in the Supabase dashboard):
+   ```sh
+   npx supabase login
+   npx supabase link --project-ref YOUR_PROJECT_REF
+   ```
+3. Deploy the function:
+   ```sh
+   npx supabase functions deploy coach --use-api
+   ```
+4. In the Supabase dashboard, open **Edge Functions → Secrets** and add at least one provider key:
+   - `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/app/apikey)
+   - `ANTHROPIC_API_KEY` from the [Anthropic Console](https://console.anthropic.com/)
+5. Open the app's **Coach** page, choose the provider whose key you added, and ask a question. The function defaults to `gemini-3.8-flash` and `claude-sonnet-5`; if needed, set `GEMINI_MODEL` or `ANTHROPIC_MODEL` in Edge Function secrets to a model enabled for your account.
+
+The Coach keeps conversation history only in the current browser session. Each request includes up to 50 recent workout logs and 60 check-ins. It does not send progress photos or email addresses to the AI provider. The function verifies a signed-in session and applies a best-effort per-instance limit of 10 requests per minute.
+
 ### Manual Muscle Explorer checklist
 - Open **Muscles** and confirm muscles load from Supabase.
 - Toggle Front/Back and confirm the muscle map changes.
