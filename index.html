@@ -1493,7 +1493,6 @@
           progEx: null,
           visualProgress: false,
           ciDate: todayStr(),
-          coachProvider: ls.get("coachProvider") === "claude" ? "claude" : "gemini",
           coachMessages: [],
           coachBusy: false,
         };
@@ -2427,10 +2426,9 @@
         function viewCoach() {
           const messages = S.coachMessages.map((m) => '<div class="coach-message ' + m.role + '">' + esc(m.text) + '</div>').join("");
           return '<div class="card"><h2>AI Coach</h2><p class="muted">Ask about your training trends, consistency, or ideas for your next goal.</p>' +
-            '<label class="f" for="coach-provider">AI provider</label><select id="coach-provider"><option value="gemini"' + (S.coachProvider === "gemini" ? " selected" : "") + '>Google Gemini</option><option value="claude"' + (S.coachProvider === "claude" ? " selected" : "") + '>Anthropic Claude</option></select>' +
             '<div class="coach-chat" aria-live="polite">' + (messages || '<div class="coach-message assistant">Your recent workout and check-in history will help tailor suggestions to your progress.</div>') + (S.coachBusy ? '<div class="coach-message assistant pending">Thinking…</div>' : "") + '</div>' +
             '<div class="coach-compose"><label class="f" for="coach-prompt">Your question</label><textarea id="coach-prompt" maxlength="1200" placeholder="How is my strength progressing?"></textarea><button class="btn primary block" data-act="ask-coach"' + (S.coachBusy ? ' disabled' : '') + '>Ask coach</button></div>' +
-            '<p class="muted coach-note">Your question and recent workout and check-in stats are sent to the selected AI provider to generate a reply. Add that provider’s API key to Supabase to enable it.</p></div>';
+            '<p class="muted coach-note">Your question and recent workout and check-in stats are sent to Google Gemini to generate a reply. Your Gemini API key is stored securely in Supabase.</p></div>';
         }
 
         /* ---------- UI: shell ---------- */
@@ -2709,7 +2707,6 @@
                   Authorization: "Bearer " + session.access_token,
                 },
                 body: JSON.stringify({
-                  provider: S.coachProvider,
                   message: prompt,
                   history: S.coachMessages.slice(-7, -1).map((m) => ({ role: m.role, content: m.text })),
                   context: coachContext(),
@@ -3315,9 +3312,6 @@
             } else if (el.id === "ci-date") {
               S.ciDate = el.value;
               renderTab();
-            } else if (el.id === "coach-provider") {
-              S.coachProvider = el.value;
-              ls.set("coachProvider", el.value);
             }
           } catch (e) {
             console.error(e);

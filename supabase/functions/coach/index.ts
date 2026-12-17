@@ -37,7 +37,6 @@ Deno.serve(async (req) => {
   if (calls.length >= 10) return respond(429, { error: "Please wait a minute before asking more questions." });
 
   let body: {
-    provider?: string;
     message?: string;
     history?: Array<{ role?: string; content?: string }>;
     context?: { workouts?: unknown[]; checkins?: unknown[] };
@@ -50,14 +49,11 @@ Deno.serve(async (req) => {
     return respond(400, { error: "The request could not be read." });
   }
 
-  const provider = body.provider;
   const message = typeof body.message === "string" ? body.message.trim().slice(0, 1200) : "";
   if (!message) return respond(400, { error: "Enter a question for the Coach." });
-  if (provider !== "gemini" && provider !== "claude") return respond(400, { error: "Choose Gemini or Claude." });
 
-  const keyName = provider === "gemini" ? "GEMINI_API_KEY" : "ANTHROPIC_API_KEY";
-  const apiKey = Deno.env.get(keyName);
-  if (!apiKey) return respond(503, { error: `${provider === "gemini" ? "Gemini" : "Claude"} is not configured yet. Add ${keyName} to your Supabase function secrets.` });
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!apiKey) return respond(503, { error: "Gemini is not configured yet. Add GEMINI_API_KEY to your Supabase function secrets." });
 
   const context = JSON.stringify({
     workouts: Array.isArray(body.context?.workouts) ? body.context.workouts.slice(0, 25) : [],
@@ -73,49 +69,27 @@ Deno.serve(async (req) => {
   calls.push(Date.now());
   recentCalls.set(user.id, calls);
   try {
-    let reply = "";
-    if (provider === "gemini") {
-      const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
-      const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({
-          model,
-          store: false,
-          generation_config: { thinking_level: "minimal" },
-          input: [...history.map((turn) => `${turn.role === "assistant" ? "Coach" : "User"}: ${turn.content}`), `User: ${prompt}`].join("\n\n"),
-        }),
-      });
-      const result = await upstream.json();
-      if (!upstream.ok) {
-        console.error("Gemini request failed", upstream.status, result);
-        return respond(502, { error: "Gemini could not answer. Check the API key and model settings, then try again." });
-      }
-      reply = result.output_text || (result.output || []).flatMap((step: { content?: Array<{ type?: string; text?: string }> }) => step.content || []).filter((part: { type?: string }) => part.type === "text").map((part: { text?: string }) => part.text || "").join("\n");
-    } else {
-      const model = Deno.env.get("ANTHROPIC_MODEL") || "claude-haiku-4-5-20251001";
-      const upstream = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({
-          model,
-          max_tokens: 500,
-          system: coachGuide,
-          messages: [...history.map((turn) => ({ role: turn.role === "assistant" ? "assistant" : "user", content: turn.content })), { role: "user", content: `${prompt}\n\nWorkout and check-in data (JSON):\n${context}` }],
-        }),
-      });
-      const result = await upstream.json();
-      if (!upstream.ok) {
-        console.error("Claude request failed", upstream.status, result);
-        return respond(502, { error: "Claude could not answer. Check the API key and model settings, then try again." });
-      }
-      reply = (result.content || []).filter((part: { type?: string }) => part.type === "text").map((part: { text?: string }) => part.text || "").join("\n");
+    const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
+    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({
+        model,
+        input: [...history.map((turn) => `${turn.role === "assistant" ? "Coach" : "User"}: ${turn.content}`), `User: ${prompt}`].join("\n\n"),
+      }),
+    });
+    const result = await upstream.json();
+    if (!upstream.ok) {
+      console.error("Gemini request failed", upstream.status, result);
+      const detail = typeof result?.error?.message === "string" ? result.error.message.slice(0, 240) : "Check the Gemini API key and model access.";
+      return respond(502, { error: `Gemini returned HTTP ${upstream.status}: ${detail}` });
     }
+    const reply = result.output_text || (result.output || []).flatMap((step: { content?: Array<{ type?: string; text?: string }> }) => step.content || []).filter((part: { type?: string }) => part.type === "text").map((part: { text?: string }) => part.text || "").join("\n");
 
-    if (!reply) return respond(502, { error: "The AI provider returned an empty reply. Please try again." });
+    if (!reply) return respond(502, { error: "Gemini returned an empty reply. Please try again." });
     return respond(200, { reply: reply.slice(0, 6000) });
   } catch (error) {
-    console.error("Coach provider request failed", error);
-    return respond(502, { error: "The Coach could not connect to the AI provider. Try again shortly." });
+    console.error("Gemini request failed", error);
+    return respond(502, { error: "The Coach could not connect to Gemini. Try again shortly." });
   }
 });
