@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
         input: [...history.map((turn) => `${turn.role === "assistant" ? "Coach" : "User"}: ${turn.content}`), `User: ${prompt}`].join("\n\n"),
       }),
     });
-    const result = await upstream.json();
+    const result = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
       console.error("Gemini request failed", upstream.status, result);
       const detail = typeof result?.error?.message === "string" ? result.error.message.slice(0, 240) : "Check the Gemini API key and model access.";
